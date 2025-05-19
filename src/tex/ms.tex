@@ -1,12 +1,13 @@
 % Define document class
 \documentclass[twocolumn]{aastex631}
 \usepackage{showyourwork}
-
+\usepackage[style=numeric,sorting=none]{biblatex}
+\addbibresource{BIBTeX.bib}
 % Begin!
 \begin{document}
 
 % Title
-\title{An open source scientific article}
+\title{$K\alpha$ doublet merging and background subtraction with numerical information field theory (NIFTy)}
 
 % Author list
 \author{@Louka98}
@@ -16,11 +17,38 @@
 
 \end{abstract}
 
-% Main body with filler text
 \section{Introduction}
 \label{sec:intro}
-HAKJHAJnbzs wiesufhypqzoiksd,ncb eofiuesdkfhsdkbzriuh 
-iiHSJAGEZGTZFJBC louuuubnaaa
-\bibliography{bib}
+
+
+
+Neutron and X-ray diffraction patterns are our trusted ways to reveal samples atomic composition; but also the phases distribution\cite{1}. It is magic how much information the peak coordinates in a 1-D diffraction data tell us about the phases and their corresponding quantities\cite{2}. Nevertheless, despite the utility of these data, they tend to be affected by background interference\cite{3}. In simple words, the background is an extra intensity value that is coming from incoherent scattering: air scattering, sample holder contributions, etc.\cite{4} basically any other unrelated sources, rather than the sample itself. It manifests as an amorphous signal beneath the Bragg peaks\cite{5}. The background randomly and non-uniformly increases the height of the peaks leading to a lower quality of data, hence, inaccurate analysis and results.\cite{6}\cite{7}.
+
+Solving the background removal is a recognized issue in the scientific community\cite{8} due to different challenges such as: the lack of reproducibility, often related to manual baseline picking. Moreover, fitting a mathematical function (example polynomial) to the background is not always ideal in cases of complex and non-linear changes in the background.
+
+To address these challenges, several research groups have explored different strategies for background modeling and subtraction, both in one- and two-dimensional diffraction data. The authors in \cite{9} focused on denoising two-dimensional X-ray diffraction patterns. Their approach starts with enhancing the images quality as a preprocessing step, using different techniques, mainly: SVD (Singular Value Decomposition), FFT (Fast Fourier Transform), and IFFT (Inverse Fast Fourier Transform) all together. Subsequently, they used BEADS (Baseline Estimation and Denoising with Sparsity)\cite{10} for background processing. The method shows excellent results; however, BEADS always assumes a smooth background which does not match the stochastic nature of backgrounds in the experimental world. Additionally, it is a multi-step solution, in contrast to what was achieved with NIFTy, where both denoising and background subtraction are performed simultaneously.
+
+In a different station, LAT-PCA (Local Automatic Thresholding-Principal Component Analysis)\cite{11} was used to remove the background as an important step for crystalline grain orientations analysis. They deal with a noise as a random entity and not a probabilistically modeled. 
+
+////
+
+In this paper, we are applying a Numerical Information Field Theory (NIFTy) python package\cite{12} for background subtraction, but also, for peak 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\printbibliography
 
 \end{document}
