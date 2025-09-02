@@ -13,7 +13,7 @@
 
 % Title
 %\title{$K\alpha$ doublet merging and background subtraction with numerical information field theory %(NIFTy)}
-\title{Transferring Latent-space field Tension to Materials Science: Background Subtraction in 1D Diffraction patterns}
+\title{Transferring Latent-Space Field Tension to Materials Science: Denoising and Background Subtraction in 1D Neutron and $X$-ray Diffraction Patterns}
 % Author list
 \author{}
 
@@ -33,7 +33,15 @@ Neutron and X-ray diffraction patterns are essential pieces of data to reveal sa
 
 Solving the background removal is a recognized issue in the scientific community \cite{8} due to different challenges such as: the lack of reproducibility, often related to manual baseline picking. Moreover, fitting a mathematical function (example polynomial) to the background is not always ideal in cases of complex and non-linear changes in the background.
 
-To address these challenges, several research groups have explored different strategies for background modeling and subtraction, both in one- and two-dimensional diffraction data. A classic approach is the rolling ball 
+To address these issues, many scientists have explored different strategies for background modeling and subtraction in different fields, both in one- or two-dimensional data. A classic approach is the rolling-ball algorithm \cite{13} it models the background by virtually placing a rolling sphere under the curve. By controlling the radius values, points that are touched by the sphere are assigned to the background, while, the high-intensity data points are preserved as they are most likely peaks \cite{14}. However, the rolling-ball technique is solely a baseline correction technique, therefore, random noise in the original data remains present after background subtraction.
+
+
+
+
+
+
+
+
 
 
 
