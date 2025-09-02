@@ -4,13 +4,18 @@
 %\usepackage[style=numeric,sorting=none]{biblatex}
 %\addbibresource{BIBTeX.bib}
 % Begin!
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{chemformula}
+\usepackage{booktabs}
+
 \begin{document}
 
 % Title
-\title{$K\alpha$ doublet merging and background subtraction with numerical information field theory (NIFTy)}
-
+%\title{$K\alpha$ doublet merging and background subtraction with numerical information field theory %(NIFTy)}
+\title{Transferring Latent-space field Tension to Materials Science: Background Subtraction in 1D Diffraction patterns}
 % Author list
-\author{@Louka98}
+\author{}
 
 % Abstract with filler text
 \begin{abstract}
@@ -22,31 +27,159 @@ This is the abstract.
 \section{Introduction}
 \label{sec:intro}
 
+%%%% What is the problem and tools ? + ~30 Citations %%%%%
+
+Neutron and X-ray diffraction patterns are essential pieces of data to reveal samples atomic composition; but also the phases distribution \cite{1}. It is significant how much information the peak coordinates in a 1-D diffraction data tell us about the phases and their corresponding quantities \cite{2}. Nevertheless, despite the utility of these data, they tend to be affected by background interference \cite{3}. In simple words, the background is an extra intensity value that is coming from incoherent scattering: air scattering, sample holder contributions, etc. \cite{4} basically any other unrelated sources, rather than the sample itself. It manifests as an amorphous signal beneath the Bragg peaks \cite{5}. The background randomly and non-uniformly increases the height of the peaks leading to a lower quality of data, hence, inaccurate analysis and results. \cite{6,7}.
+
+Solving the background removal is a recognized issue in the scientific community \cite{8} due to different challenges such as: the lack of reproducibility, often related to manual baseline picking. Moreover, fitting a mathematical function (example polynomial) to the background is not always ideal in cases of complex and non-linear changes in the background.
+
+To address these challenges, several research groups have explored different strategies for background modeling and subtraction, both in one- and two-dimensional diffraction data. A classic approach is the rolling ball 
 
 
-Neutron and X-ray diffraction patterns are our trusted ways to reveal samples atomic composition; but also the phases distribution\cite{1}. It is magic how much information the peak coordinates in a 1-D diffraction data tell us about the phases and their corresponding quantities\cite{2}. Nevertheless, despite the utility of these data, they tend to be affected by background interference\cite{3}. In simple words, the background is an extra intensity value that is coming from incoherent scattering: air scattering, sample holder contributions, etc.\cite{4} basically any other unrelated sources, rather than the sample itself. It manifests as an amorphous signal beneath the Bragg peaks\cite{5}. The background randomly and non-uniformly increases the height of the peaks leading to a lower quality of data, hence, inaccurate analysis and results.\cite{6}\cite{7}.
 
-Solving the background removal is a recognized issue in the scientific community\cite{8} due to different challenges such as: the lack of reproducibility, often related to manual baseline picking. Moreover, fitting a mathematical function (example polynomial) to the background is not always ideal in cases of complex and non-linear changes in the background.
+The authors in \cite{9} focused on denoising two-dimensional X-ray diffraction patterns. Their approach starts with enhancing the images quality as a preprocessing step, using different techniques, mainly: SVD (Singular Value Decomposition), FFT (Fast Fourier Transform), and IFFT (Inverse Fast Fourier Transform) all together. Subsequently, they used BEADS (Baseline Estimation and Denoising with Sparsity) \cite{10} for background processing. The method shows excellent results; however, BEADS always assumes a smooth background which does not match the stochastic nature of backgrounds in the experimental world. Additionally, it is a multi-step solution.
 
-To address these challenges, several research groups have explored different strategies for background modeling and subtraction, both in one- and two-dimensional diffraction data. The authors in \cite{9} focused on denoising two-dimensional X-ray diffraction patterns. Their approach starts with enhancing the images quality as a preprocessing step, using different techniques, mainly: SVD (Singular Value Decomposition), FFT (Fast Fourier Transform), and IFFT (Inverse Fast Fourier Transform) all together. Subsequently, they used BEADS (Baseline Estimation and Denoising with Sparsity)\cite{10} for background processing. The method shows excellent results; however, BEADS always assumes a smooth background which does not match the stochastic nature of backgrounds in the experimental world. Additionally, it is a multi-step solution, in contrast to what was achieved with NIFTy, where both denoising and background subtraction are performed simultaneously.
 
-In a different station, LAT-PCA (Local Automatic Thresholding-Principal Component Analysis)\cite{11} was used to remove the background as an important step for crystalline grain orientations analysis. They deal with a noise as a random entity and not a probabilistically modeled. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Our main goal is to reduce the background without over-correcting it. 
+
+
+
+, in contrast to what was achieved with NIFTy, where both denoising and background subtraction are performed simultaneously.
+
+In a different station, LAT-PCA (Local Automatic Thresholding-Principal Component Analysis) \cite{11} was used to remove the background as an important step for crystalline grain orientations analysis. They deal with a noise as a random entity and not a probabilistically modeled. 
 
 ////
 
-In this paper, we are applying a Numerical Information Field Theory (NIFTy) python package\cite{12} for background subtraction, but also, for peak 
+In this paper, we are applying a Numerical Information Field Theory (NIFTy) python package \cite{12} for background subtraction, but also, for peak 
+
+
+
+
+\section{Materials and Methods}
+
+To prepare mixtures of powders for $X$-ray measurements, sodium chloride (\ch{NaCl}), magnesium chloride (\ch{MgCl2}), and potassium chloride (\ch{KCl}) were purchased from Sigma Aldrich GmbH with a purity $\geqslant99.98\%$ and used as received. Cover glasses for microscopy were obtained from Menzel Gläser GmbH and ground to a fine powder in an agate mortar for $\sim$30~minutes. The powders were mixed in the ratios given in table~\ref{tab:samples} by grinding them further in an agate mortar for another $\sim$30~minutes to ensure homogeneity and small grain sizes.
+
+
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{l ccc ccc}
+        \toprule
+        \textbf{} & \multicolumn{3}{c}{\textbf{Weight in gram}} & \multicolumn{3}{c}{\textbf{Percentage \%}} \\
+        \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+        & \textbf{\ch{NaCl}} & \textbf{\ch{MgCl}} & \textbf{\ch{KCl}} & \textbf{\ch{NaCl}} & \textbf{\ch{MgCl}} &\textbf{\ch{KCl}} \\
+        \midrule
+        Mixture 1 & 1.00 & 0.42 & 0.59 & 50\% & 21\% & 29\% \\
+        Mixture 2 & 0.25 & 2.05 & 0.25 & 10\% & 80\% & 10\% \\
+        Mixture 3 & 1.01 & 0.29 & 0.13 & 71\% & 20\% & 9\% \\
+        \bottomrule
+    \end{tabular}
+    \caption{Quantitative composition of pure mixtures}
+    \label{tab:samples}
+\end{table}
+
+
+These mixtures were further combined with silicon dioxide (\ch{SiO_2}) powder as a background source. Table~\ref{tab:background} clarifies the mixing ratios.
+
+
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{l ccc ccc}
+        \toprule
+        \textbf{} & \multicolumn{2}{c}{\textbf{Weight in gram}} & \multicolumn{2}{c}{\textbf{Percentage \%}} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        & \textbf{Salts} & \textbf{ \ch{SiO_2}} & \textbf{Salts} & \textbf{ \ch{SiO_2}}  \\
+        \midrule
+        Mixture 1 & 0.26 & 0.07 & 78.8\% & 21.2\% \\
+        Mixture 2 & 0.20 & 0.20 & 50\% & 50\% \\
+        Mixture 3 & 0.35 & 0.15 & 70\% & 30\% \\
+        \bottomrule
+    \end{tabular}
+    \caption{Mass and percentage ratios of \ch{SiO_2} (background) and salts in the mixtures 1, 2 and 3.}
+    \label{tab:background}
+\end{table}
 
 
 
 
 
+Subsequently, these backgrounded-powders were stored in quartz capillaries from Hilgenberg GmbH with an inner diameter of $0.001\,\text{mm}$  and a nominal wall thickness of $10\,\mu\text{m}$.
+
+
+The lab $X$-ray experiment of the backgrounded-powders was carried out at Heinz Maier-Leibnitz Zentrum using XRD Empyrean of Malvern Panalytical. The prepared XRD powder patterns were recorded for a period of 25 minutes each; from the start angle of 7.0° until 80.0° with a step size of 0.004° and a scan speed of 0.006°. For these experiments, a molybdenum $X$-ray source was utilized with a wavelength $(\lambda)$ of $K\alpha$ 0.7107~\AA.   
+
+Another $X$-ray measurement was conducted at Momentum Transfer company, a venture of Chemovator GmbH. Using a synchrotron offering a high resolution powder diffraction. The experiment employed a short wavelength as $\lambda = $ $0.165\AA$. This high quality data is captured by the Pilatus3 X CdTe 2M detector; across a $Q$-range of $0.16–9.1~\AA^{-1}.$ A detailed description of the measured samples is demonstrated in table~\ref{tab:synchrotron}. 
+
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{l ccc ccc}
+        \toprule
+        \textbf{} & \multicolumn{2}{c}{\textbf{Weight in gram}} & \multicolumn{2}{c}{\textbf{Percentage \%}} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        & \textbf{Mixture 1} & \textbf{ \ch{SiO_2}} & \textbf{Mixture 1} & \textbf{ \ch{SiO_2}}  \\
+        \midrule
+        Sample 1 & 0.16 & 0.00 & 100\% & 0\% \\
+        Sample 2 & 0.008 & 0.07 & 10\% & 90\% \\
+        Sample 3 & 0.01 & 0.04 & 20\% & 80\% \\
+        Sample 4 & 0.05 & 0.05 & 50\% & 50\% \\
+        Sample 5 & 0.11 & 0.02 & 80\% & 20\% \\
+        \bottomrule
+    \end{tabular}
+    \caption{Mass and percentage ratios of \ch{SiO_2} and mixture 1 creating samples for Synchrotron high-resolution XRD}
+    \label{tab:synchrotron}
+\end{table}
+
+
+
+To complement the experimental $X$-ray data, neutron diffraction patterns of silicon ($\ch{Si}$), yttrium oxide ($\ch{Y_2O_3}$), aluminum oxide ($\ch{Al_2O_3}$), lanthanum hexaboride ($\ch{LaB_6}$) were measured ../ Anatoliy's details.
+
+Alongside that, and using McStas software package (a part of McCode suite), a simulated powder neutron diffraction patterns of $\ch{Si}$, $\ch{Y_2O_3}$, $\ch{Al_2O_3}$ and $\ch{LaB_6}$ were generated using the Simple Monochromator Diffractometer for Powders instrument from Institut Laue-Langevin (ILL). A bunch of essential parameters before starting the neutron diffraction simulation was configured as following: $\lambda$ = 1.5482~\AA, $d$-spacing = 3.355~\AA, source-to-monochromator distance (L1) = $17\,\text{cm}$, monochromator-to-sample distance (L2) = $3.2\,\text{cm}$, sample-to-detector distance (L3) = $1.471\,\text{cm}$. The sample powder file were all in laz format. A total count of 1,000,000 rays were simulated while gravity was turned off.
+
+%The available instrument simulators (ILL, ESS, DTU, etc.) model realistically the sample environment with a precise geometry. In this study, the Simple Monochromator Powder Diffractometer simulator was used. 
+
+In addition to these data, CIF (Crystallographic Information File) files of all investigated materials were downloaded from the COD (Crystallography Open Database). These CIF files contain a detailed crystallographic description of the material's structural parameters. Using these files as input in Dan's Diffraction Python package allowed for the computation of powder diffraction patterns, primarily for benchmarking purposes.
+
+A must-have file before starting any signal inference with NIFTy is a yaml file-format, in which all computational settings, model hyper-parameters, data prior knowledge are initialized. Computational settings include the number of outer inference loops (set to 10), iteration counts per loop (set to 6), the number of generated posterior samples per iteration (set to 12), the sampling mode (configured as non-linear resampling), and the minimization strategy, here, Kullback-Leibler (KL) divergence minimization is employed.
+
+Pertaining to the configuration of the model hyper-parameters, the YAML file describes the background as a correlated random field, whose properties are mainly, mean and standard deviation of the background offset, background fluctuation and flexibility, as well as its log-log slope, and the uncertainty ranges around these amounts individually.
+Furthermore, the peaks profiles are represented as the sum of gaussian functions, YAML includes information such as the spread of the peaks locations throughout the continuum of $2\theta / Q$ domain, the expected minimum and maximum peak heights, the prior on the peaks width and the uncertainty range around it.
+
+As for the data prior knowledge specification,  
+
+
+
+
+%The structured configuration in this file ensures both reproducibility and flexibility.
 
 
 
 
 
+\section{Results}
+5 pages  %%%%%
+objective description of results %%%%%
 
+\section{Discussion}
+2-3 pages %%%%%
+Here I judge my results and link back to the introduction, compare to other people's work + citations
 
+\section{Conclusion}
+
+Sum up
 
 
 
