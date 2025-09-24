@@ -30,38 +30,24 @@ This is the abstract.
 
 %%%% What is the problem and tools ? + ~30 Citations %%%%%
 
-Neutron and X-ray diffraction patterns are essential pieces of data to reveal samples atomic composition; but also the phases distribution \cite{1}. It is significant how much information the peak coordinates in a 1-D diffraction data tell us about the phases and their corresponding quantities \cite{2}. Nevertheless, despite the utility of these data, they tend to be affected by background interference \cite{3}. In simple words, the background is an extra intensity value that is coming from incoherent scattering: air scattering, sample holder contributions, etc. \cite{4} basically any other unrelated sources, rather than the sample itself. It manifests as an amorphous signal beneath the Bragg peaks \cite{5}. The background randomly and non-uniformly increases the height of the peaks leading to a lower quality of data, hence, inaccurate analysis and results. \cite{6,7}.
+Neutron and X-ray diffraction (XRD) patterns are essential pieces of data to reveal samples atomic composition; but also the phases distribution \cite{1,15} . It is significant how much information the peak coordinates in a 1-D diffraction data tell us about the phases and their corresponding quantities \cite{2}. Nevertheless, despite the utility of these data, they tend to be affected by background interference \cite{3}. In simple words, the background is an extra intensity value that is coming from incoherent scattering: air scattering, sample holder contributions, etc. \cite{4} basically any other unrelated sources, rather than the sample itself. It manifests as an amorphous signal beneath the Bragg peaks \cite{5}. The background randomly and non-uniformly increases the height of the peaks leading to a lower quality of data, hence, inaccurate analysis and results. \cite{6,7}.
 
-Solving the background removal is a recognized issue in the scientific community \cite{8} due to different challenges such as: the lack of reproducibility, often related to manual baseline picking. Moreover, fitting a mathematical function (example polynomial) to the background is not always ideal in cases of complex and non-linear changes in the background.
+To address the data quality issue, scientists have explored different strategies for background estimation and subtraction in different fields, both in one- or two-dimensional (1D/2D) data. A classic approach is the rolling-ball algorithm, originally developed for 2D biomedical images processing \cite{13}, and was subsequently adapted to 1D spectroscopic signals \cite{17}. for 1D traces, the rolling-ball algorithm models the background by virtually placing a rolling sphere under the curve. By appropriately controlling the radius $r$ parameter, points that are achieved by the sphere are assigned to the background, while, the high-intensity data points are preserved as they are most likely peaks \cite{14}. The algorithm is solely a baseline correction technique, therefore, random noise in the original data inevitably remains present after background subtraction. 
 
-To address these issues, many scientists have explored different strategies for background modeling and subtraction in different fields, both in one- or two-dimensional data. A classic approach is the rolling-ball algorithm \cite{13} it models the background by virtually placing a rolling sphere under the curve. By controlling the radius values, points that are touched by the sphere are assigned to the background, while, the high-intensity data points are preserved as they are most likely peaks \cite{14}. However, the rolling-ball technique is solely a baseline correction technique, therefore, random noise in the original data remains present after background subtraction.
-
-
+In another work, with an emphasis on two-dimensional XRD experimental patterns, \cite{15} trained an end-to-end convolutional neural network (CNN) with the primary goal of detecting phase regions directly from raw XRD images, while the background cleaning happens implicitly by the convolutional filter layers within the deep neural network. This also means that their CNN architecture is dependent on 2D convolutional kernels that work mainly for phase detection in parallel to background reduction. Consequently, this solution is data-format dependent and cannot be used for one-dimensional diffraction patterns without modification. The authors argued that working exclusively on two-dimensional XRD raw data prevents from data loss that is typically resulted from converting two-dimensional to one-dimensional diffraction patterns. Nonetheless, not all diffractometers are equipped with two-dimensional detectors. Therefore, we end up with large and non-negligible datasets of one-dimensional diffractograms that worth analysis. 
 
 
 
+In crystallographic world, the commonly applied approaches for background modeling are analytical functions including low-order functions and Chebyshev polynomials, which are built-in options in the widely used Rietveld refinement programs such as FullProf and GSAS-II \cite{19,18,20,21}. 
+These methods aim to describe the observed background as a smooth curve whose coefficients are optimized along side the structural parameters \cite{22}, allowing for a simple and efficient baseline correction. While effective for diffraction patterns with relatively smooth and flat backgrounds, such polynomial approximations are often insufficiently robust to handle denoising of complex and highly varying backgrounds as it might be encountered in noisy measurement environments \cite{22}.  %probably needs more citations about these limitations?
 
 
+These limitations motivate approaches that do not impose a fixed polynomial form of the background. Baseline Estimation and Denoising with Sparsity (BEADS) decomposes the observed pattern ($y$) into the sum of a slowly varying (low-frequency) baseline $b$ and a sparse peak component $s$ \cite{10,9}. The method estimates the background by penalizing rapid changes in $y$. Simultaneously it uses $l1$ penalties to suppress noise by shrinking small residual fluctuations toward zero. Since BEADS assumes a smoothly varying background and sparsely supported peaks, non-smooth background and overlapping peaks (reduced sparsity) may not be captured by the smooth baseline nor by the sparsity-promoting peak component %may be misassigned.
+As a consequence, the background and the peaks can be over or under estimated. In addition, the outcome may vary depending on the regularization parameterization which effects results reproducibility. 
 
+%%% add more citations?
 
-
-
-The authors in \cite{9} focused on denoising two-dimensional X-ray diffraction patterns. Their approach starts with enhancing the images quality as a preprocessing step, using different techniques, mainly: SVD (Singular Value Decomposition), FFT (Fast Fourier Transform), and IFFT (Inverse Fast Fourier Transform) all together. Subsequently, they used BEADS (Baseline Estimation and Denoising with Sparsity) \cite{10} for background processing. The method shows excellent results; however, BEADS always assumes a smooth background which does not match the stochastic nature of backgrounds in the experimental world. Additionally, it is a multi-step solution.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Eliminating the background signal remains a recognized issue in the scientific community \cite{8}. Two challenges are particularly motivating for further work in this problem. First, there is a lack of reproducibility in the final background-free results, often stemming from manual baseline picking and assumption-based methods. Second, the non-linear and complex behavior of the background that may arise from the sample-detector configuration; leading to significantly distinct background shapes between measurements \cite{16,15}.
 
 
 Our main goal is to reduce the background without over-correcting it. 
