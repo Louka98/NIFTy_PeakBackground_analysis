@@ -9,7 +9,8 @@
 \usepackage{siunitx}
 \usepackage{chemformula}
 \usepackage{booktabs}
-
+\usepackage{comment}
+\usepackage{float}
 \begin{document}
 
 % Title
@@ -30,47 +31,33 @@ This is the abstract.
 
 %%%% What is the problem and tools ? + ~30 Citations %%%%%
 
-Neutron and X-ray diffraction (XRD) patterns are essential pieces of data to reveal samples atomic composition; but also the phases distribution \cite{1,15} . It is significant how much information the peak coordinates in a 1-D diffraction data can tell us about the phases and their corresponding quantities \cite{2}. Nevertheless, despite the utility of these data, they tend to be affected by crystal defects, background interference, etc. \cite{3}. In simple words, the background is an extra intensity value that is coming from coherent and incoherent scattering: air scattering, sample holder contributions, etc. \cite{4} basically any other unrelated sources, rather than the sample itself. It manifests as an amorphous signal beneath the Bragg peaks \cite{5}. The background randomly and non-uniformly increases the height of the peaks leading to a lower quality of data, hence, inaccurate analysis and results. \cite{6,7}.
+Neutron and X-ray diffraction (XRD) patterns are essential to reveal a sample's atomic composition, as well as its phase distribution \cite{1,15, 24}. It is significant how much information the peak coordinates in a 1-D diffraction data can tell us about the phases and their corresponding quantities \cite{2}. Nevertheless, despite the utility of these data, they tend to be affected by crystal defects, background interference, etc. \cite{3}. In simple words, the background is an extra intensity value that is coming from coherent and incoherent scattering: air scattering, sample holder contributions, etc. \cite{4} basically any other unrelated sources, rather than the sample itself. It manifests as an amorphous signal beneath the Bragg peaks \cite{5}. The background randomly and non-uniformly increases the height of the peaks leading to a lower quality of data, hence, inaccurate analysis and results. \cite{6,7}.
 
-To address the data quality issue, scientists have explored different strategies for background estimation and subtraction in different fields, both in one- or two-dimensional (1D/2D) data. A classic approach is the rolling-ball algorithm, originally developed for 2D biomedical images processing \cite{13}, and was subsequently adapted to 1D spectroscopic signals \cite{17}. for 1D traces, the rolling-ball algorithm models the background by virtually placing a rolling sphere under the curve. By appropriately controlling the radius $r$ parameter, points that are achieved by the sphere are assigned to the background, while, the high-intensity data points are preserved as they are most likely peaks \cite{14}. The algorithm is solely a baseline correction technique, therefore, random noise in the original data inevitably remains present after background subtraction. 
+To address the data quality issue, a wide range of strategies for background estimation and subtraction have been explored across different experimental modalities, including both one- or two-dimensional (1D/2D) data. A classic approach is the rolling-ball algorithm, originally developed for 2D biomedical images processing \cite{13}, and was subsequently adapted to 1D spectroscopic signals \cite{17}. For 1D traces, the rolling-ball algorithm models the background by virtually placing a rolling sphere under the curve. By appropriately controlling the radius $r$ parameter, points that are achieved by the sphere are assigned to the background, while, the high-intensity data points are preserved as they are most likely peaks \cite{14}. The algorithm is solely a baseline correction technique, therefore, random noise in the original data inevitably remains present after background subtraction. To mitigate such residual noise without imposing a fixed baseline form, locally adaptive PCA-based denoising has been shown to preserve diffraction features while suppressing noise in practice \cite{11}.
 
 In another work, with an emphasis on two-dimensional XRD experimental patterns, \cite{15} trained an end-to-end convolutional neural network (CNN) with the primary goal of detecting phase regions directly from raw XRD images, while the background cleaning happens implicitly by the convolutional filter layers within the deep neural network. This also means that their CNN architecture is dependent on 2D convolutional kernels that work mainly for phase detection in parallel to background reduction. Consequently, this solution is data-format dependent and cannot be used for one-dimensional diffraction patterns without modification. The authors argued that working exclusively on two-dimensional XRD raw data prevents from data loss that is typically resulted from converting two-dimensional to one-dimensional diffraction patterns. Nonetheless, not all diffractometers are equipped with two-dimensional detectors. Therefore, we end up with large and non-negligible datasets of one-dimensional diffractograms that worth analysis. 
 
 
 
-In crystallography, the commonly applied approaches for background modeling are analytical functions, including low-order functions and Chebyshev polynomials, which are built-in options in the widely used Rietveld refinement programs such as EXPO, FullProf, and GSAS-II \cite{23,19,18,20,21}. 
-These methods aim to describe the observed background as a smooth curve whose coefficients are optimized along side the structural parameters \cite{22}, allowing for a simple and efficient baseline correction. While effective for diffraction patterns with relatively smooth and flat backgrounds, such polynomial approximations are often insufficiently robust to handle denoising of complex and highly varying backgrounds as it might be encountered in noisy measurement environments with amorphous hidden phases \cite{22}. 
+In crystallography, the commonly applied approaches for background modeling are analytical functions, including low-order functions and Chebyshev polynomials, which are built-in options in the widely used Rietveld refinement programs such as EXPO, FullProf, and GSAS-II \cite{23,19,18,20,21, 24}. 
+These methods aim to describe the observed background as a smooth curve whose coefficients are optimized along side the structural parameters \cite{22}, allowing for a simple and efficient baseline correction. While effective for diffraction patterns with relatively smooth and flat backgrounds, such polynomial approximations are often insufficiently robust to handle denoising of complex or highly varying backgrounds as it might be encountered in noisy measurement environments with amorphous phases \cite{22, 25, 26}. 
 
 
-To ensure accurate analysis with background-free $X-$ray and neutron diffraction patterns, the limitations discussed above have inspired approaches that do not impose a fixed polynomial form of the background. Among these, the Baseline Estimation and Denoising with Sparsity (BEADS) algorithm offers a powerful alternative, decomposing the observed pattern ($y$) into the sum of a slowly varying (low-frequency) baseline $b$ and a sparse peak component $s$ \cite{10,9}. The method estimates the background by penalizing rapid changes in $y$. Simultaneously it uses $l1$ penalties to suppress noise by shrinking small residual fluctuations toward zero. Since BEADS assumes a smoothly varying background and sparsely supported peaks, non-smooth background and overlapping peaks (reduced sparsity) may not be captured by the smooth baseline nor by the sparsity-promoting peak component %may be misassigned.
-As a consequence, the background and the peaks can be over or under estimated. In addition, the outcome may vary depending on the regularization parameterization which effects results reproducibility. 
-
-%%% add more citations?
-
-Eliminating the background signal remains a recognized issue in the scientific community \cite{8}. Two challenges are particularly motivating for further work in this problem. First, there is a lack of reproducibility in the final background-free results, often stemming from manual baseline picking and assumption-based methods. Second, the non-linear and complex behavior of the background that may arise from the sample-detector configuration; leading to significantly distinct background shapes between measurements \cite{16,15}.
+To ensure accurate analysis with high-quality $X-$ray and neutron diffraction patterns, the limitations discussed above have inspired approaches that do not impose a fixed polynomial form of the background. Among these, the Baseline Estimation and Denoising with Sparsity (BEADS) algorithm offers a powerful alternative, decomposing the observed pattern ($y$) into the sum of a slowly varying (low-frequency) baseline $b$ and a sparse peak component $s$ \cite{10,9}. The method estimates the background by penalizing rapid changes in $y$. Simultaneously it uses $l1$ penalty to suppress noise by shrinking small residual fluctuations toward zero. Since BEADS assumes a smoothly varying background and sparsely supported peaks, non-smooth background and overlapping peaks (i.e., reduced sparsity) may not be captured by the smooth baseline nor by the sparsity-promoting peak component.
+As a consequence, the background and the peaks can be over or under estimated. In addition, the outcome may vary depending on the regularization parameterization, which affects results reproducibility. 
 
 
-Our main goal is to reduce the background without over-correcting it. 
+Therefore, robust background subtraction continues to be an active and unresolved challenge in diffraction data analysis \cite{3}. Two major challenges are particularly motivating for further work in this problem. First, there is a lack of reproducibility in the final background-free results, often stemming from manual baseline picking and assumption-based methods. Second, the non-linear and highly sample-specific behavior of the background \cite{16,15} is not always detectable especially in the presence of severe peak overlap. Moreover, the uncertainty associated with the signal after background subtraction is seldom quantified, further limiting the reliability of the extracted features and posing challenges for rigorous statistical error propagation.
 
 
-
-, in contrast to what was achieved with NIFTy, where both denoising and background subtraction are performed simultaneously.
-
-In a different station, LAT-PCA (Local Automatic Thresholding-Principal Component Analysis) \cite{11} was used to remove the background as an important step for crystalline grain orientations analysis. They deal with a noise as a random entity and not a probabilistically modeled. 
-
-////
-
-In this paper, we are applying a Numerical Information Field Theory (NIFTy) python package \cite{12} for background subtraction, but also, for peak 
-
-
+Motivated by these challenges, we adapt a Numerical Information Field Theory (NIFTy) \cite{12} -based method, specifically the latent-space field tension method originally developed for astrophysical component separation in X-ray imaging \cite{27}, to jointly estimate background and Bragg peak intensities in powder diffraction data. By treating both background and signal as correlated latent fields, this approach flexibly models non-linear background variations, effectively merges overlapping peaks, suppresses measurement noise, and, crucially provides full posterior uncertainty estimates for the reconstructed diffraction intensities, thereby improving the reliability of downstream quantitative and machine-learning-based analyses.
 
 
 \section{Materials and Methods}
 
-To prepare mixtures of powders for $X$-ray measurements, sodium chloride (\ch{NaCl}), magnesium chloride (\ch{MgCl2}), and potassium chloride (\ch{KCl}) were purchased from Sigma Aldrich GmbH with a purity $\geqslant99.98\%$ and used as received. Cover glasses for microscopy were obtained from Menzel Gläser GmbH and ground to a fine powder in an agate mortar for $\sim$30~minutes. The powders were mixed in the ratios given in table~\ref{tab:samples} by grinding them further in an agate mortar for another $\sim$30~minutes to ensure homogeneity and small grain sizes.
-
-
-\begin{table}[h!]
+For the $X$-ray diffraction measurement, the prepared sample is a mixture of salts, which is composed of sodium chloride (\ch{NaCl}), magnesium chloride (\ch{MgCl2}), and potassium chloride (\ch{KCl}). All salts were purchased from Sigma Aldrich GmbH with a purity $\geqslant99.98\%$ and used as received. Cover glasses for microscopy were obtained from Menzel Gläser GmbH and ground to a fine powder in an agate mortar for $\sim$30~minutes. The powders were mixed in the ratios given in table~\ref{tab:samples} by grinding them further in an agate mortar for another $\sim$30~minutes to ensure homogeneity and small grain sizes.
+\begin{comment}
+    \begin{table}[h!]
     \centering
     \begin{tabular}{l ccc ccc}
         \toprule
@@ -86,11 +73,32 @@ To prepare mixtures of powders for $X$-ray measurements, sodium chloride (\ch{Na
     \caption{Quantitative composition of pure mixtures}
     \label{tab:samples}
 \end{table}
+\end{comment}
+
+
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{l ccc ccc}
+        \toprule
+        \textbf{} & \multicolumn{3}{c}{\textbf{Weight in gram}} & \multicolumn{3}{c}{\textbf{Percentage \%}} \\
+        \cmidrule(lr){2-4} \cmidrule(lr){5-7}
+        & \textbf{\ch{NaCl}} & \textbf{\ch{MgCl}} & \textbf{\ch{KCl}} & \textbf{\ch{NaCl}} & \textbf{\ch{MgCl}} &\textbf{\ch{KCl}} \\
+        \midrule
+        Mixture 1 & 1.00 & 0.42 & 0.59 & 50\% & 21\% & 29\% \\
+        \bottomrule
+    \end{tabular}
+    \caption{Quantitative composition of the mixture}
+    \label{tab:samples}
+\end{table}
+
+
+
 
 
 These mixtures were further combined with silicon dioxide (\ch{SiO_2}) powder as a background source. Table~\ref{tab:background} clarifies the mixing ratios.
 
-
+\begin{comment}
 \begin{table}[h!]
     \centering
     \begin{tabular}{l ccc ccc}
@@ -107,8 +115,7 @@ These mixtures were further combined with silicon dioxide (\ch{SiO_2}) powder as
     \caption{Mass and percentage ratios of \ch{SiO_2} (background) and salts in the mixtures 1, 2 and 3.}
     \label{tab:background}
 \end{table}
-
-
+\end{comment}
 
 
 
@@ -119,7 +126,7 @@ The lab $X$-ray experiment of the backgrounded-powders was carried out at Heinz 
 
 Another $X$-ray measurement was conducted at Momentum Transfer company, a venture of Chemovator GmbH. Using a synchrotron offering a high resolution powder diffraction. The experiment employed a short wavelength as $\lambda = $ $0.165\AA$. This high quality data is captured by the Pilatus3 X CdTe 2M detector; across a $Q$-range of $0.16–9.1~\AA^{-1}.$ A detailed description of the measured samples is demonstrated in table~\ref{tab:synchrotron}. 
 
-\begin{table}[h!]
+\begin{table}[H]
     \centering
     \begin{tabular}{l ccc ccc}
         \toprule
@@ -127,11 +134,10 @@ Another $X$-ray measurement was conducted at Momentum Transfer company, a ventur
         \cmidrule(lr){2-3} \cmidrule(lr){4-5}
         & \textbf{Mixture 1} & \textbf{ \ch{SiO_2}} & \textbf{Mixture 1} & \textbf{ \ch{SiO_2}}  \\
         \midrule
-        Sample 1 & 0.16 & 0.00 & 100\% & 0\% \\
-        Sample 2 & 0.008 & 0.07 & 10\% & 90\% \\
-        Sample 3 & 0.01 & 0.04 & 20\% & 80\% \\
-        Sample 4 & 0.05 & 0.05 & 50\% & 50\% \\
-        Sample 5 & 0.11 & 0.02 & 80\% & 20\% \\
+        Sample 1 & 0.008 & 0.07 & 10\% & 90\% \\
+        Sample 2 & 0.01 & 0.04 & 20\% & 80\% \\
+        Sample 3 & 0.05 & 0.05 & 50\% & 50\% \\
+        Sample 4 & 0.11 & 0.02 & 80\% & 20\% \\
         \bottomrule
     \end{tabular}
     \caption{Mass and percentage ratios of \ch{SiO_2} and mixture 1 creating samples for Synchrotron high-resolution XRD}
@@ -180,5 +186,7 @@ Sum up
 
 
 %\printbibliography
+
+
 \bibliography{bib}
 \end{document}
