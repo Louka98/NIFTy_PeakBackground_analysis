@@ -17,7 +17,7 @@
 %\title{$K\alpha$ doublet merging and background subtraction with numerical information field theory %(NIFTy)}
 \title{Transferring Latent-Space Field Tension to Materials Science: Denoising and Background Subtraction in 1D Neutron and $X$-ray Diffraction Patterns}
 % Author list
-\author{}
+\author{Loubna Kadri}
 
 % Abstract with filler text
 \begin{abstract}
@@ -43,19 +43,25 @@ In crystallography, the commonly applied approaches for background modeling are 
 These methods aim to describe the observed background as a smooth curve whose coefficients are optimized along side the structural parameters \cite{22}, allowing for a simple and efficient baseline correction. While effective for diffraction patterns with relatively smooth and flat backgrounds, such polynomial approximations are often insufficiently robust to handle denoising of complex or highly varying backgrounds as it might be encountered in noisy measurement environments with amorphous phases \cite{22, 25, 26}. 
 
 
-To ensure accurate analysis with high-quality $X-$ray and neutron diffraction patterns, the limitations discussed above have inspired approaches that do not impose a fixed polynomial form of the background. Among these, the Baseline Estimation and Denoising with Sparsity (BEADS) algorithm offers a powerful alternative, decomposing the observed pattern ($y$) into the sum of a slowly varying (low-frequency) baseline $b$ and a sparse peak component $s$ \cite{10,9}. The method estimates the background by penalizing rapid changes in $y$. Simultaneously it uses $l1$ penalty to suppress noise by shrinking small residual fluctuations toward zero. Since BEADS assumes a smoothly varying background and sparsely supported peaks, non-smooth background and overlapping peaks (i.e., reduced sparsity) may not be captured by the smooth baseline nor by the sparsity-promoting peak component.
+To ensure accurate analysis with high-quality $X$-ray and neutron diffraction patterns, the limitations discussed above have inspired approaches that do not impose a fixed polynomial form of the background. Among these, the Baseline Estimation and Denoising with Sparsity (BEADS) algorithm offers a powerful alternative, decomposing the observed pattern ($y$) into the sum of a slowly varying (low-frequency) baseline $b$ and a sparse peak component $s$ \cite{10,9}. The method estimates the background by penalizing rapid changes in $y$. Simultaneously it uses $l1$ penalty to suppress noise by shrinking small residual fluctuations toward zero. Since BEADS assumes a smoothly varying background and sparsely supported peaks, non-smooth background and overlapping peaks (i.e., reduced sparsity) may not be captured by the smooth baseline nor by the sparsity-promoting peak component.
 As a consequence, the background and the peaks can be over or under estimated. In addition, the outcome may vary depending on the regularization parameterization, which affects results reproducibility. 
 
 
 Therefore, robust background subtraction continues to be an active and unresolved challenge in diffraction data analysis \cite{3}. Two major challenges are particularly motivating for further work in this problem. First, there is a lack of reproducibility in the final background-free results, often stemming from manual baseline picking and assumption-based methods. Second, the non-linear and highly sample-specific behavior of the background \cite{16,15} is not always detectable especially in the presence of severe peak overlap. Moreover, the uncertainty associated with the signal after background subtraction is seldom quantified, further limiting the reliability of the extracted features and posing challenges for rigorous statistical error propagation.
 
 
-Motivated by these challenges, we adapt a Numerical Information Field Theory (NIFTy) \cite{12} -based method, specifically the latent-space field tension method originally developed for astrophysical component separation in X-ray imaging \cite{27}, to jointly estimate background and Bragg peak intensities in powder diffraction data. By treating both background and signal as correlated latent fields, this approach flexibly models non-linear background variations, effectively merges overlapping peaks, suppresses measurement noise, and, crucially provides full posterior uncertainty estimates for the reconstructed diffraction intensities, thereby improving the reliability of downstream quantitative and machine-learning-based analyses.
-
+Motivated by these challenges, we adapted a Numerical Information Field Theory (NIFTy)–based approach, more precisely, the latent-space field-tension method that was originally developed for astrophysical component separation in X-ray imaging \cite{27}. In our adaptation, both the background and the Bragg peak intensities in powder diffraction data are treated as correlated latent fields. This formulation allows the model to capture non-linear variations in the background without being restricted to polynomial functions modeling. With few required prior parameters about the background changes and the expected peak characteristics, this method, ensures reproducibility of the final diffraction pattern.
+In addition to that, it handles the overlapping peaks-merging more effectively while converting the space from 2$\theta$ to momentum transfer (Q), and reduces measurement noise significantly. An crucial advantage is that it produces full posterior uncertainty estimates for the reconstructed diffraction intensities, which in turn strengthens the reliability of subsequent quantitative and machine learning analyses.
 
 \section{Materials and Methods}
 
-For the $X$-ray diffraction measurement, the prepared sample is a mixture of salts, which is composed of sodium chloride (\ch{NaCl}), magnesium chloride (\ch{MgCl2}), and potassium chloride (\ch{KCl}). All salts were purchased from Sigma Aldrich GmbH with a purity $\geqslant99.98\%$ and used as received. Cover glasses for microscopy were obtained from Menzel Gläser GmbH and ground to a fine powder in an agate mortar for $\sim$30~minutes. The powders were mixed in the ratios given in table~\ref{tab:samples} by grinding them further in an agate mortar for another $\sim$30~minutes to ensure homogeneity and small grain sizes.
+To prepare the samples for synchrotron high-resolution $X$-ray diffraction measurement, a mixture of sodium chloride (\ch{NaCl}), magnesium chloride (\ch{MgCl2}), and potassium chloride (\ch{KCl}) was used. All salts were obtained from Sigma Aldrich GmbH with a stated purity $\geqslant99.98\%$ and were used as received, without further purification.
+
+To introduce an amorphous background contribution to the diffraction data, microscopic cover glasses (\ch{SiO_2}) supplied by Menzel Gläser GmbH were ground to a fine powder using an agate mortar for $\sim$30~minutes. The resulting (\ch{SiO_2}) powder was needed because it produces an amorphous scattering signal beneath the Bragg peaks. 
+
+The salt powders were subsequently mixed in the proportions given in table~\ref{tab:samples} and further ground in an agate mortar for about $\sim$30~minutes to ensure homogeneity and reduced particles size. 
+
+To obtain samples with different background levels, distinct amounts of the \ch{SiO_2} powder were then added to the salt mixtures as demonstrated in table~\ref{tab:synchrotron}. Thereafter, these background-containing powders were stored in quartz capillaries from Hilgenberg GmbH with an inner diameter of $1\,\text{mm}$ and a nominal wall thickness of $10\,\mu\text{m}$.
 \begin{comment}
     \begin{table}[h!]
     \centering
@@ -92,12 +98,6 @@ For the $X$-ray diffraction measurement, the prepared sample is a mixture of sal
     \label{tab:samples}
 \end{table}
 
-
-
-
-
-These mixtures were further combined with silicon dioxide (\ch{SiO_2}) powder as a background source. Table~\ref{tab:background} clarifies the mixing ratios.
-
 \begin{comment}
 \begin{table}[h!]
     \centering
@@ -118,14 +118,6 @@ These mixtures were further combined with silicon dioxide (\ch{SiO_2}) powder as
 \end{comment}
 
 
-
-Subsequently, these backgrounded-powders were stored in quartz capillaries from Hilgenberg GmbH with an inner diameter of $0.001\,\text{mm}$  and a nominal wall thickness of $10\,\mu\text{m}$.
-
-
-The lab $X$-ray experiment of the backgrounded-powders was carried out at Heinz Maier-Leibnitz Zentrum using XRD Empyrean of Malvern Panalytical. The prepared XRD powder patterns were recorded for a period of 25 minutes each; from the start angle of 7.0° until 80.0° with a step size of 0.004° and a scan speed of 0.006°. For these experiments, a molybdenum $X$-ray source was utilized with a wavelength $(\lambda)$ of $K\alpha$ 0.7107~\AA.   
-
-Another $X$-ray measurement was conducted at Momentum Transfer company, a venture of Chemovator GmbH. Using a synchrotron offering a high resolution powder diffraction. The experiment employed a short wavelength as $\lambda = $ $0.165\AA$. This high quality data is captured by the Pilatus3 X CdTe 2M detector; across a $Q$-range of $0.16–9.1~\AA^{-1}.$ A detailed description of the measured samples is demonstrated in table~\ref{tab:synchrotron}. 
-
 \begin{table}[H]
     \centering
     \begin{tabular}{l ccc ccc}
@@ -145,47 +137,196 @@ Another $X$-ray measurement was conducted at Momentum Transfer company, a ventur
 \end{table}
 
 
+\begin{comment}
+    The lab $X$-ray experiment of the backgrounded-powders was carried out at Heinz Maier-Leibnitz Zentrum using XRD Empyrean of Malvern Panalytical. The prepared XRD powder patterns were recorded for a period of 25 minutes each; from the start angle of 7.0° until 80.0° with a step size of 0.004° and a scan speed of 0.006°. For these experiments, a molybdenum $X$-ray source was utilized with a wavelength $(\lambda)$ of $K\alpha$ 0.7107~\AA.   
+\end{comment}
 
-To complement the experimental $X$-ray data, neutron diffraction patterns of silicon ($\ch{Si}$), yttrium oxide ($\ch{Y_2O_3}$), aluminum oxide ($\ch{Al_2O_3}$), lanthanum hexaboride ($\ch{LaB_6}$) were measured ../ Anatoliy's details.
+The $X$-ray diffraction measurements of the four samples were performed by Momentum Transfer GmbH (a venture of Chemovator GmbH) at the European Synchrotron Radiation Facility (ESRF), at beamline ID31 in Grenoble, France. Measurements were taken in transmission geometry under ambient conditions using a high-resolution synchrotron powder diffraction setup. A short wavelength (high photon energy) of $\lambda = 0.165\AA$ (corresponding to an energy of approximately 75~keV) was used to obtain a high-precision data. Diffraction patterns were recorded with a Pilatus3 X CdTe 2M detector and were later provided as 1D diffraction patterns, showing intensity as a function of 2$\theta$ over the range $0^{\circ}$-$14^{\circ}$.
 
-Alongside that, and using McStas software package (a part of McCode suite), a simulated powder neutron diffraction patterns of $\ch{Si}$, $\ch{Y_2O_3}$, $\ch{Al_2O_3}$ and $\ch{LaB_6}$ were generated using the Simple Monochromator Diffractometer for Powders instrument from Institut Laue-Langevin (ILL). A bunch of essential parameters before starting the neutron diffraction simulation was configured as following: $\lambda$ = 1.5482~\AA, $d$-spacing = 3.355~\AA, source-to-monochromator distance (L1) = $17\,\text{cm}$, monochromator-to-sample distance (L2) = $3.2\,\text{cm}$, sample-to-detector distance (L3) = $1.471\,\text{cm}$. The sample powder file were all in laz format. A total count of 1,000,000 rays were simulated while gravity was turned off.
+
+To broaden the applicability of this method to other types of experiments, a couple of silicon powder ($\ch{Si}$) neutron diffraction patterns of different characteristics were employed. The first ($\ch{Si}$) neutron diffraction pattern was measured experimentally by a collaborator using (SPODI --- add details later; instrument name, facility, neutron wavelength and detector), while the other was generated through Monte Carlo ray-tracing simulations using McStas, to include higher instrumental noise and higher incoherent background magnitude. The simulated neutron diffraction pattern was generated using the Simple Monochromator Diffractometer for Powders instrument from Institut Laue-Langevin (ILL). A bunch of essential parameters before starting the neutron diffraction simulation was configured as following: $\lambda$ = 1.5482~\AA, $d$-spacing = 3.355~\AA, source-to-monochromator distance (L1) = $17\,\text{cm}$, monochromator-to-sample distance (L2) = $3.2\,\text{cm}$, sample-to-detector distance (L3) = $1.471\,\text{cm}$. The sample powder file of $\ch{Si}$ was in laz format. A total count of 1,000,000 rays were simulated while gravity was turned off.
+Both XRD and neutron diffraction patterns were treated identically in the subsequent analysis workflow.  
+\begin{comment}
+    yttrium oxide ($\ch{Y_2O_3}$), aluminum oxide ($\ch{Al_2O_3}$), lanthanum hexaboride ($\ch{LaB_6}$) were measured ../ Anatoliy's details.
+
+    Alongside that, and using McStas software package (a part of McCode suite), a simulated powder neutron diffraction patterns of $\ch{Si}$, $\ch{Y_2O_3}$, $\ch{Al_2O_3}$ and $\ch{LaB_6}$ were generated using the Simple Monochromator Diffractometer for Powders instrument from Institut Laue-Langevin (ILL). A bunch of essential parameters before starting the neutron diffraction simulation was configured as following: $\lambda$ = 1.5482~\AA, $d$-spacing = 3.355~\AA, source-to-monochromator distance (L1) = $17\,\text{cm}$, monochromator-to-sample distance (L2) = $3.2\,\text{cm}$, sample-to-detector distance (L3) = $1.471\,\text{cm}$. The sample powder file were all in laz format. A total count of 1,000,000 rays were simulated while gravity was turned off.
+
+    In addition to these data, CIF (Crystallographic Information File) files of all investigated materials were downloaded from the COD (Crystallography Open Database). These CIF files contain a detailed crystallographic description of the material's structural parameters. Using these files as input in Dan's Diffraction Python package allowed for the computation of powder diffraction patterns, primarily for benchmarking purposes.
+\end{comment}
 
 %The available instrument simulators (ILL, ESS, DTU, etc.) model realistically the sample environment with a precise geometry. In this study, the Simple Monochromator Powder Diffractometer simulator was used. 
-
-In addition to these data, CIF (Crystallographic Information File) files of all investigated materials were downloaded from the COD (Crystallography Open Database). These CIF files contain a detailed crystallographic description of the material's structural parameters. Using these files as input in Dan's Diffraction Python package allowed for the computation of powder diffraction patterns, primarily for benchmarking purposes.
-
-A must-have file before starting any signal inference with NIFTy is a yaml file-format, in which all computational settings, model hyper-parameters, data prior knowledge are initialized. Computational settings include the number of outer inference loops (set to 10), iteration counts per loop (set to 6), the number of generated posterior samples per iteration (set to 12), the sampling mode (configured as non-linear resampling), and the minimization strategy, here, Kullback-Leibler (KL) divergence minimization is employed.
-
-Pertaining to the configuration of the model hyper-parameters, the YAML file describes the background as a correlated random field, whose properties are mainly, mean and standard deviation of the background offset, background fluctuation and flexibility, as well as its log-log slope, and the uncertainty ranges around these amounts individually.
-Furthermore, the peaks profiles are represented as the sum of gaussian functions, YAML includes information such as the spread of the peaks locations throughout the continuum of $2\theta / Q$ domain, the expected minimum and maximum peak heights, the prior on the peaks width and the uncertainty range around it.
-
-As for the data prior knowledge specification,  
+All previously mentioned diffraction patterns were analyzed in their original form, without intermediate preprocessing, as the latent-space-field-tension (implemented in NIFTy) method was designed to perform both denoising and background subtraction for the measured data.
 
 
+\subsection{The latent-space field tension method}
+The core idea behind the latent-space field tension method is to treat the background as a correlated field, which is a quantity that varies continuously with the scattering variable (here $2\theta$), while the Bragg peak contribution is modeled as a sharply varying field. 
+
+Inferring these fields within a variational Bayesian framework (NIFTy) implies combining two sources of information: the observed diffraction pattern $y$ (the measured data) and prior statistical properties of the background and the signal (e.g., probability distribution, background mean and standard deviation, background fluctuations, peak mean width, peak profile function, etc.). This information is fed into a forward probabilistic model that relates the measured intensity to its underlying components:  
+\begin{equation}
+    y = Rs + b + n
+\end{equation}
+where \( y \) denotes the observed diffraction intensity, \( R \) is the response instrument, \( s \) represents the Bragg-peak contribution, \( b \) is the background, and \( n \) Gaussian noise with zero mean and covariance $N$.
+
+In the present workflow, the inference of the background and Bragg peaks is performed sequentially. The background $(b)$ is inferred from the measured intensity $y$ by combining the likelihood and the background prior $P(b)$: 
+
+\begin{equation}
+    P(b|y) \propto P(y|b) P(b)
+\end{equation}
+
+The estimated background from the previous step is then used as prior knowledge in the subsequent inference of the Bragg peaks $s$:
+\begin{equation}
+    P(s|y,b) \propto P(y-b|s) P(s)
+\end{equation}
 
 
-%The structured configuration in this file ensures both reproducibility and flexibility.
+
+
+All prior statistical information must be in a configuration yaml file-format that contains all computational settings, model hyper-parameters, data prior knowledge are initialized. Computational settings include the number of outer inference loops (set to 10), iteration counts per loop (set to 6), the number of generated posterior samples per iteration (set to 12), the sampling mode (configured as non-linear resampling), and the minimization strategy, here, Kullback-Leibler (KL) divergence minimization (in which direction? im not sure) is employed. Furthermore, the peak profile function is set to Gaussian in the YAML file. Additional information to be initialized are the spread of peak locations throughout the continuum of $2\theta / Q$ domain, the expected minimum and maximum peak heights, the prior on the peaks width and the uncertainty range around it.
+
+\begin{comment}
+    Pertaining to the configuration of the model hyper-parameters, the YAML file describes the background as a correlated random field, whose properties are mainly, mean and standard deviation of the background offset, background fluctuation and flexibility, as well as its log-log slope, and the uncertainty ranges around these amounts individually.
+\end{comment}
+
+%probably this should go to another section .. 
+This hierarchical algorithm allows the model to infer the correlated background field and subsequently reconstruct high-frequency components (Bragg peaks) while accounting for prior knowledge for both components. Bragg peaks are then reconstructed in a background-informed manner, preventing subjective or manual estimation, which in turn improves reproducibility of the results. 
+
+
+\subsection{Merging overlapping peaks in laboratory XRD patterns}
+
+Complementary to denoising and background subtraction in X-ray and neutron diffraction data, a common challenge in laboratory XRD measurements is the occurrence of overlapping peaks in the recorded pattern. These overlaps arise from the non-monochromatic nature of conventional X-ray sources, which emit characteristic $K\alpha$ radiation composed of two closely spaced wavelengths. As a result, each wavelength produces a reflection corresponding to the same crystallographic feature, leading to partially merged doublet peaks in the measured intensity. Merging these overlapping peaks into single reflections simplifies the subsequent peak analysis by reducing the number of distinct peaks per diffraction pattern.
+
+To investigate this effect, mixture 1 from Table~\ref{tab:samples} was measured with X-rays at the Heinz Maier-Leibnitz Zentrum using an Empyrean diffractometer (Malvern Panalytical). The diffraction pattern was collected over a range of $7.0^{\circ}$–$80.0^{\circ}$ in $2\theta$, with a step size of $0.004^{\circ}$, a scan speed of $0.006^{\circ}$~s$^{-1}$, and a total acquisition time of 25~minutes. A molybdenum X-ray tube was employed, providing characteristic radiation with primary and secondary wavelengths of $K\alpha_1 = 0.70932~\text{\AA}$ and $K\alpha_2 = 0.71361~\text{\AA}$, respectively.
+
+Solving this problem with the latent-space field tension method involves modeling the measured intensity of mixture 1 as a one-dimensional continuous latent field $s$ defined over the diffraction angle $2\theta$ and internally discretized for computational purposes. The observed overlapping peaks are modeled in a physically informed manner by linking the first and second peak positions within each doublet through Bragg’s law:
+\begin{equation}
+    p_i = 2\,\arcsin\!\left(\frac{Q\,\lambda_i}{4\pi}\right), \qquad i \in \{1,2\}
+\end{equation}
+where \( Q \) is the momentum transfer, and \( \lambda_i \) represents the wavelength corresponding to each component of the doublet (\(\lambda_1 = K\alpha_1\), \(\lambda_2 = K\alpha_2\)). 
+
+To ensure consistency between the modeled and observed doublet positions, the model samples $Q$ values from a lognormal prior distribution, a choice that guarantees positivity of $Q$. The sampled $Q$ values together with equation 4 are used to generate peak positions $(p_1, p_2)$ that best reproduce the experimentally observed overlapping reflections, this operation happens through a Kullback-divergence iterative minimization.
+
+%now i need to explain how the inference happens 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+%Solving this task with latent-space field tension method involves modeling the measured XRD of mixture~1 as a 1D continuous latent field $s$ %(according to equation 1) over the x-axis ($2\theta$) that is discretized internally for computation purpose.     
+%the latent field is the clean version of the intensity, while still allowing for localized high-frequency regions corresponding to Bragg peaks. It is related to the measured data by equation 1.   Now the goal is to find this quantity using the variational Bayesian approach, the posterior (the continous latent field) is considered as poissonian counts of the predicted counts from the response system R.
+
+
+
 
 
 
 
 
 \section{Results}
-5 pages  %%%%%
-objective description of results %%%%%
+% 5 pages  
+% objective description of results  
+In this section the performance of the latent-space field tension method in background subtraction, denoising and merging of overlapping peaks was evaluated against a series of datasets that were measured under different circumstances. The following different show-cases include four high-resolution synchrotron $X$-ray measurements of salt mixtures (shown on Table \ref{tab:samples} and Table \ref{tab:synchrotron}), a conventional laboratory $X$-ray measurement of Mixture 1, a Monte Carlo simulated and an experimentally measured neutron diffraction pattern of $\ch{SiO_2}$.  
 
-\section{Discussion}
-2-3 pages %%%%%
-Here I judge my results and link back to the introduction, compare to other people's work + citations
+ \begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{Results/Synch_posterior_5050.pdf}
+  \caption{The measured high-resolution $X$-ray diffraction pattern of 50\% $\ch{SiO^2}$ and 50\% Mixture 1 (the salts mixture) is shown in black. The blue line shows the posterior background mean, which covers all the diffuse scattering contribution, the red pattern shows the posterior mean of Bragg peaks after background subtraction, whereas, the grey shaded areas are the uncertainty estimation about the Bragg peaks posterior mean. This colour convention is used in all subsequent figures.}
+  \label{fig:background_synchrotron}
+\end{figure}
+ \begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{Results/Synch_posterior_1090.pdf}
+  \caption{Synchrotron $X$-ray diffraction pattern with a majority of background with a 90\% $\ch{SiO^2}$ and a 10\% salts mixture. The measured intensity (black) shows a dominant reflection near $2.5° 2\theta$ and weaker peaks at higher angles. The inferred background (blue) varies as close as possible to the measured background, while the Bragg peaks posterior (red) shows the main peaks with low uncertainty (grey) at higher $2\theta$ and higher where the background is highest.}
+  \label{fig:background_synchrotron}
+\end{figure}
+ \begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{Results/Synch_posterior_2080.pdf}
+  \caption{Synchrotron $X$-ray diffraction pattern (black) with a majority background of 80\% $\ch{SiO^2}$ and 20\% of salts mixture. The background mean (blue) follows better the black line, while the posterior mean (red) reconstructs all observed peaks. The uncertainty (grey) is spread across the posterior especially where the peak-characteristics are not met (high-frequency).}
+  \label{fig:background_synchrotron}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{Results/Synch_posterior_8020.pdf}
+  \caption{
+   The (black) high-resolution $X$-ray diffraction pattern of 80\% salts mixture and 20\% background powder ($\ch{SiO^2}$), is compared in this plot to the reconstructed posterior mean of Bragg peaks (red) and the background mean (blue) with an uncertainty estimation (grey).}
+  \label{fig:background_synchrotron}
+\end{figure}
+ \begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{Results/Synch_posterior_5050.pdf}
+  \caption{Synchrotron $X$-ray diffraction pattern of 50\% $\ch{SiO^2}$ background and 50\% salts mixture (black), that was decomposed into Bragg peaks (red) and the inferred background posterior (blue). The shaded uncertainty regions (grey) increase where the model does not capture sharp intensity variations.}
+  \label{fig:background_synchrotron}
+
+
+
+
+\subsection{Background subtraction in neutron diffraction patterns}  
+
+\end{figure}
+ \begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{Results/Silicon.pdf}
+  \caption{
+    An experimental neutron diffraction pattern of $\ch{Si}$ merged with a highly varying background (black), the blue line indicates the inferred background mean, while the Bragg peaks are shown in red.}
+  \label{fig:background_synchrotron}
+\end{figure}
+ \begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{Results/Silicon_posterior_Anatoliy.pdf}
+  \caption{An experimental neutron diffraction pattern of silicon (black). The inferred background (blue) is flat and smooth, while the reconstructed Bragg peaks are shown in red. The shaded grey area indicates the uncertainty of the posterior estimation.}
+  \label{fig:background_synchrotron}
+\end{figure}
+ \begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{Results/CubicSiliconMcStas.pdf}
+  \caption{McStas simulated neutron diffraction pattern of silicon. Simulated data (black), inferred background (blue), reconstructed Bragg peaks (red), and uncertainty (grey).}
+  \label{fig:background_synchrotron}
+\end{figure}
+
+
+
+
+
+
+
+
+\begin{comment}
+    The background shape in the synchrotron $X$-ray patterns change according to the percentage of added $\ch{SiO_2}$ that creates amorphous phases under the Bragg peaks (which here is considered as unwanted signal or background). After inference of 12 different posterior, taking into account the specified priors and the likelihood, the latent-space field tension return the mean of these posteriors and calculates the uncertainty by taking the standard 
+\end{comment}
+
+
+
+
+
+
+
+
+
+\section{
+Di
+}
+%2-3 pages  
+%Here I judge my results and link back to the introduction, compare to other people's work + citations
 
 \section{Conclusion}
 
-Sum up
 
 
 
 
-%\printbibliography
+
+
+
 
 
 \bibliography{bib}
