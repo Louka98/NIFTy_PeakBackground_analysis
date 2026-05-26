@@ -4,7 +4,7 @@ cache_on_zenodo: true
 # Workflow graph (DAG) generation
 dag:
   # Generate `dag.pdf` on each build?
-  render: false
+  render: true
   # Graphviz layout engine
   engine: sfdp
   # Group files by type into plates?
@@ -28,11 +28,16 @@ datasets:
   # 10.5281/zenodo.6468327:
   #   contents:
   #     TOI640b.json: src/data/TOI640b.json
+   10.5072/zenodo.503509:
+      contents:
+        synchrotron_results.zip: src/data/sycnrotron_results.zip
 
 # Custom file dependencies
 dependencies:
   # src/scripts/my_script.py:
   #   - src/data/dataset_for_my_script.dat
+    src/scripts/synchrotron.py:
+      - src/data/sycnrotron_results.zip
   # src/tex/ms.tex:
   #   - src/tex/stylesheet.tex
 
