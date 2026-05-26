@@ -105,7 +105,7 @@ def make_plot(label, measured_file, denoised_file, background_file, uncertainty_
         )
     )
 
-    output_name = output_folder / f"{label}_final.svg"
+    output_name = output_folder / f"{label}_final.pdf"
     fig.write_image(output_name)
 
     figures.append(fig)
