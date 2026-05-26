@@ -152,5 +152,5 @@ make_plot(
 )
 
 
-for fig in figures:
-    fig.show()
+#for fig in figures:
+    #fig.show()
