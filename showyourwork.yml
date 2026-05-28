@@ -30,7 +30,7 @@ datasets:
   #     TOI640b.json: src/data/TOI640b.json
    10.5072/zenodo.503509:
       contents:
-        synchrotron_results.zip: src/data/sycnrotron_results.zip
+        synchrotron_results.zip: src/data/synchrotron.zip
 
    10.5072/zenodo.505560:
       contents:
