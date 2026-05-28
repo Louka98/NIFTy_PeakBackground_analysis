@@ -3,21 +3,25 @@ import numpy as np
 import plotly.graph_objects as go
 import paths
 
-
+data_zip = paths.data / "neutron_results.zip"
 data_folder = paths.data / "neutron_results"
 output_folder = paths.figures / "neutron"
+
 output_folder.mkdir(parents=True, exist_ok=True)
 
 
+if not data_folder.exists():
+    with zipfile.ZipFile(data_zip, "r") as zip_ref:
+        zip_ref.extractall(data_folder)
+
+
+
 def read_data(filename):
-    """Read one .dat file from the neutron_results folder."""
     return np.loadtxt(data_folder / filename)
 
 
 def make_neutron_plot(label, q, measured, denoised, uncertainty, background):
-    """Create and save one neutron diffraction figure."""
-
-    # Residual shifted below the main pattern
+    #preparing residual
     y_max = np.max(measured)
     offset = -0.10 * y_max
 
