@@ -4,7 +4,6 @@ import plotly.graph_objects as go
 import paths
 
 
-# Input and output folders
 data_folder = paths.data / "neutron_results"
 output_folder = paths.figures / "neutron"
 output_folder.mkdir(parents=True, exist_ok=True)
@@ -84,13 +83,11 @@ def make_neutron_plot(label, q, measured, denoised, uncertainty, background):
         yaxis=dict(domain=[0, 1])
     )
 
-    # Save figure
     fig.write_image(output_folder / f"{label}_final.pdf")
 
     return fig
 
 
-# Read all data files
 q_ms = read_data("qms.dat")
 q_sa = read_data("qsa.dat")
 q_s = read_data("qs.dat")
@@ -111,7 +108,6 @@ pu_s = read_data("pu_s.dat")
 b_s = read_data("b_s.dat")
 
 
-# Create figures
 fig_ms = make_neutron_plot(
     label="ms",
     q=q_ms,
@@ -140,7 +136,6 @@ fig_s = make_neutron_plot(
 )
 
 
-# Show figures at the end
 fig_ms.show()
 fig_sa.show()
 fig_s.show()

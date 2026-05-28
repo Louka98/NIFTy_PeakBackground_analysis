@@ -33,11 +33,9 @@ def make_plot(label, measured_file, denoised_file, background_file, uncertainty_
     else:
         x = q[:, 0]
 
-    # Use the second column as intensity
-    measured_y = measured[:, 1]
+    measured_y = measured[:, 1]  #intensity column
     denoised_y = denoised[:, 1]
 
-    # Some files may have one column, others may have two
     if background.ndim == 1:
         background_y = background
     else:
@@ -48,7 +46,7 @@ def make_plot(label, measured_file, denoised_file, background_file, uncertainty_
     else:
         uncertainty_y = uncertainty[:, 1]
 
-    # Residual shifted downward
+    # Residual shifted to the bottom
     y_max = np.max(measured_y)
     offset = -0.10 * y_max
     residual = (measured_y - background_y) - denoised_y
