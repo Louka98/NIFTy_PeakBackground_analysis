@@ -136,6 +136,6 @@ fig_s = make_neutron_plot(
 )
 
 
-fig_ms.show()
-fig_sa.show()
-fig_s.show()
+#fig_ms.show()
+#fig_sa.show()
+#fig_s.show()
