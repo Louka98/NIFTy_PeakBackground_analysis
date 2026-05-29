@@ -2,17 +2,12 @@ from pathlib import Path
 import numpy as np
 import plotly.graph_objects as go
 import paths
-from zipfile import ZipFile
 
-data_zip = paths.data / "neutron_results.zip"
+
 data_folder = paths.data / "neutron_results"
 output_folder = paths.figures / "neutron"
 
 output_folder.mkdir(parents=True, exist_ok=True)
-
-
-with ZipFile(data_zip, 'r') as zip_ref:
-    zip_ref.extractall(data_folder)
 
 
 
