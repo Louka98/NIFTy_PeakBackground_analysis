@@ -2,18 +2,18 @@ from pathlib import Path
 import numpy as np
 import plotly.graph_objects as go
 import paths
+import zipfile
 
 
-data_folder = paths.data / "neutron_results"
+data_zip = paths.data / "neutron_results.zip"
 output_folder = paths.figures / "neutron"
+data_folder = paths.data / "neutron_results"
 
-print("data_folder exists:", data_folder.exists())
 
-if data_folder.exists():
-    print("contents:")
-    for f in data_folder.iterdir():
-        print("   ", f)
 
+with zipfile.ZipFile(data_zip, "r") as zf:
+        zf.extractall(data_folder) 
+        
 def read_data(filename):
     return np.loadtxt(data_folder / filename)
 
