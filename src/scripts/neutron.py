@@ -10,7 +10,6 @@ output_folder = paths.figures / "neutron"
 data_folder = paths.data / "neutron_results"
 
 
-
 with zipfile.ZipFile(data_zip, "r") as zf:
         zf.extractall(data_folder) 
         
