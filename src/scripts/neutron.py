@@ -7,9 +7,12 @@ import paths
 data_folder = paths.data / "neutron_results"
 output_folder = paths.figures / "neutron"
 
-output_folder.mkdir(parents=True, exist_ok=True)
+print("data_folder exists:", data_folder.exists())
 
-
+if data_folder.exists():
+    print("contents:")
+    for f in data_folder.iterdir():
+        print("   ", f)
 
 def read_data(filename):
     return np.loadtxt(data_folder / filename)

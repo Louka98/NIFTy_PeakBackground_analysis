@@ -34,14 +34,14 @@ datasets:
 
    10.5072/zenodo.505560:
       contents:
-        neutron_results.zip: src/data/neutron_results
+        neutron_results.zip: src/data/neutron_results.zip
 
 # Custom file dependencies
 dependencies:
   src/scripts/synchrotron.py:
     - src/data/synchrotron_results.zip
   src/scripts/neutron.py:
-    - src/data/neutron_results
+    - src/data/neutron_results.zip
   # src/tex/ms.tex:
   #   - src/tex/stylesheet.tex
 
