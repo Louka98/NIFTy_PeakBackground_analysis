@@ -1,26 +1,28 @@
 import numpy as np
 import plotly.graph_objects as go
 import paths
+import zipfile
 
 
-
-data_folder = paths.data / "synchrotron_results"
+data_zip = paths.data / "synchrotron_results.zip"
 output_folder = paths.figures / "synchrotron"
-
-
+data_folder = paths.data
+unzipped_folder = "synchrotron_results"
 
 figures = []
 
 
+with zipfile.ZipFile(data_zip, "r") as zf:
+    zf.extractall(data_folder)
+
+
+
 def read_file(filename):
-   
-    return np.loadtxt(data_folder / filename)
+    return np.loadtxt(data_folder / unzipped_folder / filename)
 
 
 def make_plot(label, measured_file, denoised_file, background_file, uncertainty_file, q_file):
    
-
-
     measured = read_file(measured_file)
     denoised = read_file(denoised_file)
     background = read_file(background_file)
