@@ -7,14 +7,14 @@ import zipfile
 
 data_zip = paths.data / "neutron_results.zip"
 output_folder = paths.figures / "neutron"
-data_folder = paths.data / "neutron_results"
-
+data_folder = paths.data 
+unzipped_data  = "neutron_results"
 
 with zipfile.ZipFile(data_zip, "r") as zf:
         zf.extractall(data_folder) 
         
 def read_data(filename):
-    return np.loadtxt(data_folder / filename)
+    return np.loadtxt(data_folder / unzipped_data / filename)
 
 
 def make_neutron_plot(label, q, measured, denoised, uncertainty, background):
