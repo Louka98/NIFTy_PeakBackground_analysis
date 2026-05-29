@@ -92,19 +92,47 @@ def make_plot(label, measured_file, denoised_file, background_file, uncertainty_
     ))
 
     fig.update_layout(
-        width=1000,
-        height=700,
-        xaxis_title="q (Å⁻¹)",
-        yaxis_title="Intensity (a.u.)",
-        margin=dict(l=0, r=0, t=0, b=0),
-        legend=dict(
-            x=0.98,
-            y=0.98,
-            xanchor="right",
-            yanchor="top"
-        )
+    width=1000,
+    height=700,
+
+    xaxis_title="q (Å⁻¹)",
+    yaxis_title="Intensity (a.u.)",
+
+    font=dict(
+        family="Times New Roman",
+        size=16
+    ),
+
+    xaxis_title_font=dict(size=20),
+    yaxis_title_font=dict(size=20),
+
+    margin=dict(
+        l=70,
+        r=20,
+        t=20,
+        b=70
+    ),
+
+    legend=dict(
+        font=dict(size=16),
+        x=0.98,
+        y=0.98,
+        xanchor="right",
+        yanchor="top"
+    )
     )
 
+    fig.update_xaxes(
+        tickfont=dict(size=16),
+        showgrid=True,
+        zeroline=True
+    )
+
+    fig.update_yaxes(
+        tickfont=dict(size=16),
+        showgrid=False,
+        zeroline=False
+    )
     output_name = output_folder / f"{label}_final.pdf"
     fig.write_image(output_name)
 
@@ -152,5 +180,5 @@ make_plot(
 )
 
 
-#for fig in figures:
-    #fig.show()
+for fig in figures:
+    fig.show()
