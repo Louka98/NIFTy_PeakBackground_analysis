@@ -69,21 +69,21 @@ def style_figure(fig):
 
         legend=dict(
             font=dict(size=16),
-            x=0.98,
+            x=0.02,
             y=0.98,
-            xanchor="right",
+            xanchor="left",
             yanchor="top"
         )
     )
 
     fig.update_xaxes(
-        tickfont=dict(size=16),
+        tickfont=dict(size=20),
         showgrid=True,
         zeroline=True
     )
 
     fig.update_yaxes(
-        tickfont=dict(size=16),
+        tickfont=dict(size=20),
         showgrid=False,
         zeroline=False
     )
@@ -92,11 +92,11 @@ def style_figure(fig):
 
 
 def make_plot(label, q, measured, denoised, uncertainty, background, output_folder):
-    y_max = np.max(measured)
-    offset = -0.10 * y_max
+   # y_max = np.max(measured)
+   # offset = -0.10 * y_max
 
-    residual = (measured - background) - denoised
-    residual_shifted = residual + offset
+   # residual = (measured - background) - denoised
+   # residual_shifted = residual + offset
 
     fig = go.Figure()
 
@@ -114,12 +114,13 @@ def make_plot(label, q, measured, denoised, uncertainty, background, output_fold
         name="Denoised"
     ))
 
-    fig.add_trace(go.Scatter(
-        x=q,
-        y=residual_shifted,
-        mode="lines",
-        name="Residual"
-    ))
+    #fig.add_trace(go.Scatter(
+    #    x=q,
+    #    y=residual_shifted,
+    #    mode="lines",
+    #    name="Residual"
+    #))
+       
 
     fig.add_trace(go.Scatter(
         x=np.concatenate([q, q[::-1]]),

@@ -38,9 +38,8 @@ datasets:
 
 # Custom file dependencies
 dependencies:
-  src/scripts/synchrotron.py:
+  src/scripts/neutron_synchrotron.py:
     - src/data/synchrotron_results.zip
-  src/scripts/neutron.py:
     - src/data/neutron_results.zip
   # src/tex/ms.tex:
   #   - src/tex/stylesheet.tex
