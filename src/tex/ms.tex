@@ -11,7 +11,8 @@
 \usepackage{booktabs}
 \usepackage{comment}
 \usepackage{float}
-\usepackage{subcaption}
+
+
 \begin{document}
 
 % Title
@@ -239,35 +240,21 @@ In this section the performance of the latent-space field tension method in back
 
 \subsection{Background subtraction and peak reconstruction}
 
- \begin{figure}[t]
-        \script{synchrotron.py}
-        \centering
-        
-        \begin{subfigure}{\linewidth}
-        \includegraphics[width=\linewidth]{figures/synchrotron/1090_final.pdf}
-        \caption{Representative synchrotron diffraction pattern.}
-        \end{subfigure}
-        
-        \vspace{3mm}
-        
-        \begin{subfigure}{\linewidth}
-        \script{neutron.py}
-        \includegraphics[width=\linewidth]{figures/neutron/ms_final.pdf}
-        \caption{Representative neutron diffraction pattern.}
-        \end{subfigure}
+\begin{figure}[t]
+\script{synchrotron.py}
+\script{neutron.py}
 
-        \caption{
-        Representative Information Field Theory reconstructions.
-        Black points correspond to measured diffraction intensities,
-        the blue solid line denotes the posterior mean peak signal,
-        the red dashed line the posterior mean background,
-        and the shaded region the posterior 68\% credible interval.
-        }
-      \label{fig:representative_reconstruction}
+\centering
 
+\includegraphics[width=\linewidth]{figures/synchrotron/1090_final.pdf}
+
+\vspace{3mm}
+
+\includegraphics[width=\linewidth]{figures/neutron/ms_final.pdf}
+
+\caption{...}
+\label{fig:representative_reconstruction}
 \end{figure}
-
-
 
 
 \begin{comment}
