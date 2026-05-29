@@ -11,9 +11,8 @@ output_folder = paths.figures / "neutron"
 output_folder.mkdir(parents=True, exist_ok=True)
 
 
-if not data_folder.exists():
-    with data_zip.ZipFile(data_zip, "r") as zip_ref:
-        zip_ref.extractall(data_folder)
+with ZipFile(data_zip, 'r') as zip_ref:
+    zip_ref.extractall(data_folder)
 
 
 
