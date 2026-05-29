@@ -132,7 +132,7 @@ def make_plot(label, q, measured, denoised, uncertainty, background, output_fold
         fillcolor="rgba(150,150,150,0.3)",
         line=dict(color="rgba(255,255,255,0)"),
         hoverinfo="skip",
-        name="Posterior uncertainty"
+        name="Reconstruction uncertainty"
     ))
 
     style_figure(fig)
