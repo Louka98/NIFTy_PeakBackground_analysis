@@ -92,11 +92,11 @@ def style_figure(fig):
 
 
 def make_plot(label, q, measured, denoised, uncertainty, background, output_folder):
-   # y_max = np.max(measured)
-   # offset = -0.10 * y_max
+    y_max = np.max(measured)
+    offset = -0.10 * y_max
 
-   # residual = (measured - background) - denoised
-   # residual_shifted = residual + offset
+    residual = (measured - background) - denoised
+    residual_shifted = residual + offset
 
     fig = go.Figure()
 
@@ -111,15 +111,15 @@ def make_plot(label, q, measured, denoised, uncertainty, background, output_fold
         x=q,
         y=denoised,
         mode="lines",
-        name="Denoised"
+        name="Reconstructed"
     ))
 
-    #fig.add_trace(go.Scatter(
-    #    x=q,
-    #    y=residual_shifted,
-    #    mode="lines",
-    #    name="Residual"
-    #))
+    fig.add_trace(go.Scatter(
+        x=q,
+        y=residual_shifted,
+        mode="lines",
+        name="Residual"
+    ))
        
 
     fig.add_trace(go.Scatter(
