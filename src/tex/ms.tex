@@ -17,7 +17,8 @@
 
 % Title
 %\title{$K\alpha$ doublet merging and background subtraction with numerical information field theory %(NIFTy)}
-\title{Transferring Latent-Space Field Tension to Materials Science: Denoising and Background Subtraction in 1D Neutron and $X$-ray Diffraction Patterns}
+\title{Transferring Latent-Space Field Tension to Materials Science: Denoising and Background Subtraction in 1D Neutron and $X$-ray Diffr
+≈‹action Patterns}
 % Author list
 \author{Loubna Kadri}
 
@@ -56,6 +57,7 @@ Motivated by these challenges, we adapted a Numerical Information Field Theory (
 In addition to that, it handles the overlapping peaks-merging more effectively while converting the space from 2$\theta$ to momentum transfer (Q), and reduces measurement noise significantly. An crucial advantage is that it produces full posterior uncertainty estimates for the reconstructed diffraction intensities, which in turn strengthens the reliability of subsequent quantitative and machine learning analyses.
 
 \section{Materials and Methods}
+\label{materials}
 
 To prepare the samples for synchrotron high-resolution $X$-ray diffraction measurement, a mixture of sodium chloride (\ch{NaCl}), magnesium chloride (\ch{MgCl2}), and potassium chloride (\ch{KCl}) was used. All salts were obtained from Sigma Aldrich GmbH with a stated purity $\geqslant99.98\%$ and were used as received, without further purification.
 
@@ -234,13 +236,29 @@ To ensure consistency between the modeled and observed doublet positions, the mo
 
 
 \section{Results}
-% 5 pages  
-% objective description of results  
-In this section the performance of the latent-space field tension method in background subtraction, denoising and merging of overlapping peaks was evaluated against a series of datasets that were measured under different circumstances. The following different show-cases include four high-resolution synchrotron $X$-ray measurements of salt mixtures (shown on Table \ref{tab:samples} and Table \ref{tab:synchrotron}), a conventional laboratory $X$-ray measurement of Mixture 1, a Monte Carlo simulated and an experimentally measured neutron diffraction pattern of $\ch{SiO_2}$.  
 
-\subsection{Background subtraction and peak reconstruction}
+In this section the use of NIFTy inference scheme to jointly reconstruct correlated latent fields representing Bragg peaks and the background component is evaluated on a series of diffraction patterns. These diffraction patterns include both neutron and high-resolution $X$-ray measurements that were recorded under different experimental and simulation conditions. Section ~\ref{materials} explains in detail the powder preparation and the measurement parameters. 
 
-\begin{figure}[t]
+Among the analyzed data, four high-resolution $X$-ray diffraction patterns measured with varying amorphous backgrounds (realized using silicon dioxide (\ch{SiO_2})). The remaining three are standard silicon (\ch{Si}) neutron diffraction patterns obtained via McStas simulation, SPODI measurement, and a combination of experimental Bragg peaks and simulated background component. 
+
+Particular attention was paid to the peak reconstruction process, as the primary objective of the method is to preserve the observed physical features, including peak positions, intensities and integrated areas, following background separation. Thus, both peaks and background are inferred simultaneously rather than sequentially within the latent-space field tension framework. xxxxx. The analyzed datasets span a range of signal-to-background ratios, peak widths, and intensity levels, thereby probing different inverse-problem regimes.
+
+
+
+
+Section 3.1 presents representative reconstruction of peak-background latent fields association with their posterior uncertainties. Section 3.2 evaluates the quality of the reconstructed peaks by measuring and comparing the original peak area versus the reconstructed one. Finally, section 3.3 benchmarks the findings with those produced by the GSAS-II framework.
+
+
+
+
+\subsection{Joint reconstruction of diffraction and background components}
+
+
+
+%text introducing the figure 
+
+
+\begin{figure}[!htbp]
 \script{neutron_synchrotron.py}
 
 \centering
@@ -256,7 +274,7 @@ In this section the performance of the latent-space field tension method in back
 \begin{minipage}{\linewidth}
 \centering
 \textbf{(b)}\\[-1mm]
-\includegraphics[width=\linewidth]{figures/neutron/ms_final.pdf}
+\includegraphics[width=\linewidth]{figures/neutron/sa_final.pdf}
 \end{minipage}
 
 \caption{
@@ -267,6 +285,43 @@ Representative Information Field Theory reconstructions.
 \label{fig:representative_reconstruction}
 
 \end{figure}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%text discussing the figure
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 \begin{comment}
     The background shape in the synchrotron $X$-ray patterns change according to the percentage of added $\ch{SiO_2}$ that creates amorphous phases under the Bragg peaks (which here is considered as unwanted signal or background). After inference of 12 different posterior, taking into account the specified priors and the likelihood, the latent-space field tension return the mean of these posteriors and calculates the uncertainty by taking the standard 
