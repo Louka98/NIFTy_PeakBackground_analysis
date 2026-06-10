@@ -11,7 +11,7 @@
 \usepackage{booktabs}
 \usepackage{comment}
 \usepackage{float}
-
+\usepackage{placeins}
 
 \begin{document}
 
@@ -241,7 +241,7 @@ In this section the use of NIFTy inference scheme to jointly reconstruct correla
 
 Among the analyzed data, four high-resolution $X$-ray diffraction patterns measured with varying amorphous backgrounds (realized using silicon dioxide (\ch{SiO_2})). The remaining three are standard silicon (\ch{Si}) neutron diffraction patterns obtained via McStas simulation, SPODI measurement, and a combination of experimental Bragg peaks and simulated background component. 
 
-Particular attention was paid to the peak reconstruction process, as the primary objective of the method is to preserve the observed physical features, including peak positions, intensities and integrated areas, following background separation. Thus, both peaks and background are inferred simultaneously rather than sequentially within the latent-space field tension framework. xxxxx. The analyzed datasets span a range of signal-to-background ratios, peak widths, and intensity levels, thereby probing different inverse-problem regimes.
+Particular attention was paid to the peak reconstruction process, as the primary objective of the method is to preserve the observed physical features, including peak positions, intensities and integrated areas, following background separation. Thus, both peaks and background are inferred simultaneously rather than sequentially within the latent-space field tension framework. The analyzed datasets span a range of signal-to-background ratios, peak widths, and intensity levels, thereby probing different inverse-problem regimes.
 
 
 
@@ -253,29 +253,23 @@ Section 3.1 presents representative reconstruction of peak-background latent fie
 
 \subsection{Joint reconstruction of diffraction and background components}
 
+To demonstrate the overall joint inference capabilities of Numerical Information Field Theory in experimental high-resolution $X$-ray and neutron diffraction patterns, Figure 1 shows the posterior reconstruction of the latent background field and the latent Bragg peaks/diffraction field.
+
+In both examples, the measured 
 
 
-%text introducing the figure 
-
-
-\begin{figure}[!htbp]
+\begin{figure}[!t]
 \script{neutron_synchrotron.py}
 
 \centering
 
-\begin{minipage}{\linewidth}
-\centering
 \textbf{(a)}\\[-1mm]
-\includegraphics[width=\linewidth]{figures/synchrotron/1090_final.pdf}
-\end{minipage}
+\includegraphics[width=0.95\linewidth,height=0.34\textheight,keepaspectratio]{figures/synchrotron/1090_final.pdf}
 
-\vspace{3mm}
+\vspace{2mm}
 
-\begin{minipage}{\linewidth}
-\centering
 \textbf{(b)}\\[-1mm]
-\includegraphics[width=\linewidth]{figures/neutron/sa_final.pdf}
-\end{minipage}
+\includegraphics[width=0.95\linewidth,height=0.34\textheight,keepaspectratio]{figures/neutron/sa_final.pdf}
 
 \caption{
 Representative Information Field Theory reconstructions.
@@ -283,14 +277,32 @@ Representative Information Field Theory reconstructions.
 (b) Neutron diffraction dataset.
 }
 \label{fig:representative_reconstruction}
-
 \end{figure}
 
+\FloatBarrier
 
+\begin{figure}[!t]
+\script{neutron_synchrotron.py}
 
+\centering
 
+\textbf{(a)}\\[-1mm]
+\includegraphics[width=0.95\linewidth,height=0.34\textheight,keepaspectratio]{figures/synchrotron/1090_peak_validation.pdf}
 
+\vspace{2mm}
 
+\textbf{(b)}\\[-1mm]
+\includegraphics[width=0.95\linewidth,height=0.34\textheight,keepaspectratio]{figures/neutron/sa_peak_validation.pdf}
+
+\caption{
+Peak-area validation for representative synchrotron and neutron datasets.
+(a) Synchrotron X-ray diffraction dataset.
+(b) Neutron diffraction dataset.
+}
+\label{fig:peak_validation}
+\end{figure}
+
+\FloatBarrier
 
 
 
