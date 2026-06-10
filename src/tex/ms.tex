@@ -255,7 +255,9 @@ Section 3.1 presents representative reconstruction of peak-background latent fie
 
 To demonstrate the overall joint inference capabilities of Numerical Information Field Theory in experimental high-resolution $X$-ray and neutron diffraction patterns, Figure 1 shows the posterior reconstruction of the latent background field and the latent Bragg peaks/diffraction field.
 
-In both examples, the measured 
+In both examples, the measured diffraction pattern is modeled as a superposition of two latent correlated fields with different statistical features. In Figure 1 (a) the background shows a high, slowly varying background increasing to approximately 1800 $a.u.$ before decreasing gradually at larger scattering angles. Superimposed on this background are a set of sharp Bragg peaks distributed throughout the measured $q$ range.
+
+
 
 
 \begin{figure}[!t]
@@ -279,26 +281,27 @@ Representative Information Field Theory reconstructions.
 \label{fig:representative_reconstruction}
 \end{figure}
 \FloatBarrier
-\begin{figure}[!t]
+\begin{figure*}[!t]
 \script{neutron_synchrotron.py}
 
 \centering
 
 \textbf{(a)}\\[-1mm]
-\includegraphics[width=0.95\linewidth,height=0.34\textheight,keepaspectratio]{figures/synchrotron/1090_peak_validation.pdf}
-
+%\includegraphics[width=0.95\linewidth,height=0.34\textheight,keepaspectratio]{figures/synchrotron/1090_peak_validation.pdf}
+\includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{figures/synchrotron/1090_peak_validation.pdf}
 \vspace{2mm}
 
 \textbf{(b)}\\[-1mm]
-\includegraphics[width=0.95\linewidth,height=0.34\textheight,keepaspectratio]{figures/neutron/sa_peak_validation.pdf}
+%\includegraphics[width=0.95\linewidth,height=0.34\textheight,keepaspectratio]{figures/neutron/sa_peak_validation.pdf}
+\includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{figures/synchrotron/1090_peak_validation.pdf}
 
 \caption{
 Peak-area validation for representative synchrotron and neutron datasets.
-(a) Synchrotron X-ray diffraction dataset.
+(a) Synchrotron X-ray diffraction dataset. 
 (b) Neutron diffraction dataset.
 }
 \label{fig:peak_validation}
-\end{figure}
+\end{figure*}
 \FloatBarrier
 \section{
 Discussion
