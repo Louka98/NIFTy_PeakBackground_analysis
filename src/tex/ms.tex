@@ -239,11 +239,9 @@ To ensure consistency between the modeled and observed doublet positions, the mo
 
 In this section the use of NIFTy inference scheme to jointly reconstruct correlated latent fields representing Bragg peaks and the background component is evaluated on a series of diffraction patterns. These diffraction patterns include both neutron and high-resolution $X$-ray measurements that were recorded under different experimental and simulation conditions. Section ~\ref{materials} explains in detail the powder preparation and the measurement parameters. 
 
-Among the analyzed data, four high-resolution $X$-ray diffraction patterns measured with varying amorphous backgrounds (realized using silicon dioxide (\ch{SiO_2})). The remaining three are standard silicon (\ch{Si}) neutron diffraction patterns obtained via McStas simulation, SPODI measurement, and a combination of experimental Bragg peaks and simulated background component. 
+Among the analyzed data, four high-resolution $X$-ray diffraction patterns measured with varying amorphous backgrounds (obtained with silicon dioxide (\ch{SiO_2})) and a mixture of salts. The remaining three are standard silicon (\ch{Si}) neutron diffraction patterns obtained via different sources: McStas simulation, SPODI measurement, and a combined experimental Bragg peaks with a simulated background component. Together, the analyzed datasets span a range of signal-to-background ratios, peak widths, and intensity levels, thereby probing different inverse-problem regimes. 
 
-Particular attention was paid to the peak reconstruction process, as the primary objective of the method is to preserve the observed physical features, including peak positions, intensities and integrated areas, following background separation. Thus, both peaks and background are inferred simultaneously rather than sequentially within the latent-space field tension framework. The analyzed datasets span a range of signal-to-background ratios, peak widths, and intensity levels, thereby probing different inverse-problem regimes.
-
-
+Particular attention was paid to the peak reconstruction process, as the primary objective of the method is to preserve the observed physical features, including peak positions, intensities and integrated areas, following background separation. Herein, both peaks and background are inferred simultaneously rather than sequentially within the NIFTy framework. 
 
 
 Section 3.1 presents representative reconstruction of peak-background latent fields association with their posterior uncertainties. Section 3.2 evaluates the quality of the reconstructed peaks by measuring and comparing the original peak area versus the reconstructed one. Finally, section 3.3 benchmarks the findings with those produced by the GSAS-II framework.
@@ -253,16 +251,23 @@ Section 3.1 presents representative reconstruction of peak-background latent fie
 
 \subsection{Joint reconstruction of diffraction and background components}
 
-To demonstrate the overall joint inference capabilities of Numerical Information Field Theory in experimental high-resolution $X$-ray and neutron diffraction patterns, Figure 1 shows the posterior reconstruction of the latent background field and the latent Bragg peaks/diffraction field.
+To demonstrate the overall joint inference capabilities of Numerical Information Field Theory in experimental high-resolution $X$-ray and neutron diffraction patterns, Figure 1 shows the posterior reconstruction of the latent background field and the latent diffraction field.
 
-In both examples, the measured diffraction pattern is modeled as a superposition of two latent correlated fields with different statistical features. In Figure 1 (a) the background shows a high, slowly varying background increasing to approximately 1800 $a.u.$ before decreasing gradually at larger scattering angles. Superimposed on this background are a set of sharp Bragg peaks distributed throughout the measured $q$ range.
-
-
+For both neutron and $X$-ray datasets, the measured diffraction pattern is modeled as a superposition of two latent correlated fields with different background contributions and peak shapes. In Figure 1 the reconstructed background captures the high, slowly varying intensity contributions across the measured $q$ range, while the posterior mean of the diffraction field reconstructs the observed Bragg peaks. Furthermore, the uncertainty intervals provide pointwise estimation of the uncertainty associated with the inferred latent fields. 
 
 
-\begin{figure}[!t]
+To closely examine the peak reconstruction on NIFTy, strong and weak peaks from Figure 1 (a) and (b) are selected, as well as their corresponding reconstructions and shown in Figure (2). The selected peaks from the $X$-ray diffraction experiment are the highest peak located at $q \approx 1.934$ $\AA^{-1}$ and a very weak peak located at $q \approx 4.786$ $\AA^{-1}$. For the neutron diffraction dataset, the selected peaks are located at $q \approx 2.0$ $\AA^{-1}$ and $q \approx 7.58$ $\AA^{-1}$, providing variable intensity levels and local background contributions.
+
+For a better comparison between the measured and the reconstructed peak profiles, a Voigt fitting was performed on both of them. The associated residuals ($I_{data} - I_{fit}$ plotted in each second and fourth row in (a) and (b) of Figure 2 are centered around zero.
+
+For both weak and strong reflections, the reconstructed peaks remain centered at their original Bragg positions $q$ in reciprocal space. While the peak locations are being preserved, the inferred intensities remain within the corresponding uncertainty interval of the measured data. The relatively weak reflections remain detectable during the reconstruction process. Consistent with these observations, in most of the fitting regions, residuals exhibit reduced amplitude in the reconstructed peak compared to the measured one, with no pronounced systematic offset. 
+
+
+
+
+
+\begin{figure}[H]
 \script{neutron_synchrotron.py}
-
 \centering
 
 \textbf{(a)}\\[-1mm]
@@ -280,33 +285,126 @@ Representative Information Field Theory reconstructions.
 }
 \label{fig:representative_reconstruction}
 \end{figure}
-\FloatBarrier
-\begin{figure*}[!t]
-\script{neutron_synchrotron.py}
+
+\begin{figure*}[tp]
 
 \centering
 
-\textbf{(a)}\\[-1mm]
+\textbf{(a)}\\[-0.3mm]
 
-\includegraphics[width=0.7\linewidth,height=0.7\textheight,keepaspectratio]{figures/synchrotron/1090_peak_validation.pdf}
+\includegraphics[width=0.5\linewidth,height=0.5\textheight,keepaspectratio]{figures/synchrotron/1090_peak_validation.pdf}
 \vspace{2mm}
 
-\textbf{(b)}\\[-1mm]
+\textbf{(b)}\\[-0.3mm]
 
-\includegraphics[width=0.7\linewidth, height=0.7\linewidth, keepaspectratio]{figures/neutron/sa_peak_validation.pdf}
+\includegraphics[width=0.5\linewidth, height=0.5\textheight, keepaspectratio]{figures/neutron/sa_peak_validation.pdf}
 \caption{
-Peak-area validation for representative synchrotron and neutron datasets.
+Peak reconstruction validation for representative synchrotron and neutron datasets.
 (a) Synchrotron X-ray diffraction dataset. 
 (b) Neutron diffraction dataset.
 }
 \label{fig:peak_validation}
 \end{figure*}
 
+\subsection{Integrated peak-area preservation}
+
+
+Integrated peak areas were compared between the measured and reconstructed reflections. Their quantitative agreement is summarized in Table 1 and Table 2 for the $X$-ray and neutron diffraction patterns shown in Figure 1.
+
+For Table 1 and Table 2, the reported area differences ($\Delta$) remain small across the measured reflections, relatively to their uncertainty intervals. Except for peak 14 (q $\approx$ 8.6 $\AA^{-1}$ ), in which the reconstructed area $(0.431 \pm 0.019)$ was higher than the measured area ($0.37 \pm 0.03$) which created the largest area difference ($\Delta = 0.06 \pm 0.04$) among the others. However, reconstructed weak peaks such as peak 6 (q $\approx$ 4.8 $\AA^{-1}$) had the smallest difference compared to the measured area. 
+
+
+To further quantify the discrepancy, normalized deviations of these area differences were calculated for all the peaks. As a result, on the $X$-ray data, of the 14 analyzed reflections, $78.6\%$ exhibit normalized deviations below one standard deviation ($z<1$). Two reflections ($14.3\%$) exhibit deviations between one and two standard deviations ($\sigma$), while only a single reflection ($7.1\%$) exceeds two standard deviations, with a maximum normalized deviation of $z=2.93$. 
+
+A similar pattern is observed for the neutron diffraction dataset, 
+
+
+
+
+
+\begin{table}[!t]
+\centering
+\caption{Peak-area validation statistics for the representative synchrotron dataset.}
+\label{tab:xray_validation}
+\small
+\begin{tabular}{llllll}
+\toprule
+\centering
+Peak & $q (\AA^{-1})$ & $A_{\mathrm{meas}} \pm \sigma$ & $A_{\mathrm{rec}} \pm \sigma$ & $\Delta \pm \sigma$ & $z$ \\
+\midrule
+$1$ & $1.9$ & $1.12 \pm 0.21$ & $1.126 \pm 0.028$ & $0.01 \pm 0.21$ & $0.03$\\
+$2$ & $2.2$ & $0.46 \pm 0.05$ & $0.47 \pm 0.03$ & $0.01 \pm 0.06$ & $0.13$\\
+$3$ & $3.2$ & $0.30 \pm 0.03$ & $0.285 \pm 0.019$ & $0.02 \pm 0.04$ & $-0.43$\\
+$4$ & $3.3$ & $0.123 \pm 0.026$ & $0.172 \pm 0.008$ & $0.049 \pm 0.027$ & $1.79$\\
+$5$ & $3.9$ & $0.83 \pm 0.05$ & $0.816 \pm 0.008$ & $0.01 \pm 0.05$ & $-0.22$\\
+$6$ & $4.8$ & $0.020 \pm 0.021$ & $0.020 \pm 0.005$ & $0.000 \pm 0.021$ & $-0.02$\\
+$7$ & $5.0$ & $1.12 \pm 0.05$ & $1.120 \pm 0.011$ & $0.00 \pm 0.05$ & $0.00$\\
+$8$ & $5.5$ & $0.674 \pm 0.023$ & $0.671 \pm 0.015$ & $0.003 \pm 0.027$ & $-0.12$\\
+$9$ & $5.8$ & $0.133 \pm 0.016$ & $0.151 \pm 0.010$ & $0.018 \pm 0.019$ & $0.94$\\
+$10$ & $6.3$ & $0.019 \pm 0.016$ & $0.024 \pm 0.004$ & $0.005 \pm 0.016$ & $0.31$\\
+$11$ & $6.7$ & $0.166 \pm 0.017$ & $0.222 \pm 0.010$ & $0.056 \pm 0.019$ & $2.93$\\
+$12$ & $7.7$ & $0.083 \pm 0.022$ & $0.070 \pm 0.008$ & $0.013 \pm 0.024$ & $-0.55$\\
+$13$ & $8.0$ & $0.078 \pm 0.028$ & $0.086 \pm 0.011$ & $0.01 \pm 0.03$ & $0.26$\\
+$14$ & $8.6$ & $0.37 \pm 0.03$ & $0.431 \pm 0.019$ & $0.06 \pm 0.04$ & $1.53$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Peak-area validation statistics for the representative neutron dataset.}
+\label{tab:neutron_validation}
+\small
+
+\begin{tabular}{llllll}
+\toprule
+Peak & $q (\AA^{-1})$ & $A_{\mathrm{meas}} \pm \sigma$ & $A_{\mathrm{rec}} \pm \sigma$ & $\Delta \pm \sigma$ & $z$ \\
+\midrule
+$1$ & $2.0$ & $236.8 \pm 1.9$ & $236.5 \pm 1.4$ & $0.2 \pm 2.4$ & $-0.10$ \\
+$2$ & $3.3$ & $237.5 \pm 1.1$ & $237.5 \pm 1.4$ & $0.0 \pm 1.8$ & $0.02$ \\
+$3$ & $3.8$ & $172.8 \pm 1.0$ & $172.7 \pm 2.0$ & $0.1 \pm 2.3$ & $-0.06$ \\
+$4$ & $4.6$ & $65.4 \pm 0.8$ & $65.4 \pm 1.7$ & $0.0 \pm 1.8$ & $0.02$ \\
+$5$ & $5.0$ & $110.0 \pm 0.8$ & $109.9 \pm 2.3$ & $0.0 \pm 2.5$ & $-0.01$ \\
+$6$ & $5.7$ & $158.1 \pm 0.9$ & $157.9 \pm 0.8$ & $0.2 \pm 1.2$ & $-0.18$ \\
+$7$ & $6.0$ & $97.1 \pm 0.8$ & $97.0 \pm 1.4$ & $0.1 \pm 1.6$ & $-0.07$ \\
+$8$ & $6.5$ & $59.1 \pm 0.7$ & $59.2 \pm 1.3$ & $0.1 \pm 1.5$ & $0.05$ \\
+$9$ & $6.8$ & $90.1 \pm 0.7$ & $90.2 \pm 0.8$ & $0.0 \pm 1.0$ & $0.03$ \\
+$10$ & $7.3$ & $97.1 \pm 0.7$ & $97.0 \pm 0.7$ & $0.1 \pm 1.0$ & $-0.10$ \\
+$11$ & $7.6$ & $39.9 \pm 0.8$ & $39.8 \pm 1.0$ & $0.1 \pm 1.2$ & $-0.08$ \\
+\bottomrule
+\end{tabular}
+
+
+
+
+
+
+
+\end{table}
+
+
+\FloatBarrier
+
+
+
+
+
+
 \section{
 Discussion
 }
 %2-3 pages  
 %Here I judge my results and link back to the introduction, compare to other people's work + citations
+
+
+
+
+
+
+
+
+
+
 
 \section{Conclusion}
 
