@@ -63,16 +63,7 @@ def get_y(array):
 
 
 def get_synchrotron_measured_uncertainty(measured_array):
-    """
-    Synchrotron measured files are .xye files.
 
-    Expected columns:
-        column 0: x / q / 2theta
-        column 1: measured intensity
-        column 2: measured uncertainty
-
-    If your uncertainty is actually in column 1, change [:, 2] to [:, 1].
-    """
     measured_array = np.asarray(measured_array)
 
     if measured_array.ndim != 2 or measured_array.shape[1] < 3:

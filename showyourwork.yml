@@ -36,11 +36,18 @@ datasets:
       contents:
         neutron_results.zip: src/data/neutron_results.zip
 
+   10.5072/zenodo.518995:
+      contents:
+        gsas_neutron_synchrotron.zip: src/data/gsas_neutron_synchrotron.zip
+
 # Custom file dependencies
 dependencies:
   src/scripts/neutron_synchrotron.py:
     - src/data/synchrotron_results.zip
     - src/data/neutron_results.zip
+
+  src/scripts/NIFTy_GSASII.py:
+    - src/data/gsas_neutron_synchrotron.zip
   # src/tex/ms.tex:
   #   - src/tex/stylesheet.tex
 
