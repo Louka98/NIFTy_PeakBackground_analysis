@@ -35,8 +35,6 @@ gsas_folder = "gsas_neutron_synchrotron"
 gsas_output_folder = paths.figures / "gsas_neutron_synchrotron"
 
 
-
-
 synchrotron_output_folder.mkdir(parents=True, exist_ok=True)
 neutron_output_folder.mkdir(parents=True, exist_ok=True)
 gsas_output_folder.mkdir(parents=True, exist_ok=True)
@@ -51,7 +49,7 @@ with zipfile.ZipFile(neutron_zip, "r") as zf:
     zf.extractall(data_folder)
 
 with zipfile.ZipFile(gsas_zip, "r") as zf:
-    zf.extractall(data_folder)
+    zf.extractall(data_folder / gsas_folder)
     
     
     
