@@ -39,6 +39,8 @@ gsas_output_folder = paths.figures / "gsas_neutron_synchrotron"
 
 synchrotron_output_folder.mkdir(parents=True, exist_ok=True)
 neutron_output_folder.mkdir(parents=True, exist_ok=True)
+gsas_output_folder.mkdir(parents=True, exist_ok=True)
+
 
 #extract the downloaded data from Zenodo:
 
