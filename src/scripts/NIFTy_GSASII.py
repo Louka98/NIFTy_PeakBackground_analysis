@@ -362,17 +362,41 @@ def make_background_comparison_figure(datasets, output_folder):
             row=r,
             col=c,
         )
-
+    
+    
     fig.update_layout(
-        width=700,
-        height=900,
-        font=dict(size=8),
-        margin=dict(l=40, r=10, t=30, b=40),
-        legend=dict(x=0.85, y=1.0),
+    width=1000,
+    height=700,
+    xaxis_title="q (Å⁻¹)",
+    yaxis_title="Intensity (a.u.)",
+    font=dict(
+        family="Times New Roman",
+        size=16
+    ),
+    xaxis_title_font=dict(size=20),
+    yaxis_title_font=dict(size=20),
+    margin=dict(
+        l=70,
+        r=20,
+        t=20,
+        b=70
+    ),
+    legend=dict(
+        font=dict(size=16),
+        x=0.02,
+        y=0.98,
+        xanchor="left",
+        yanchor="top"
     )
+        )
+    
 
-    fig.update_xaxes(title_text="q (Å⁻¹)")
-    fig.update_yaxes(title_text="Intensity (a.u.)")
+    fig.update_xaxes(title_text="q (Å⁻¹)", tickfont=dict(size=20),
+        showgrid=True,
+        zeroline=True)
+    fig.update_yaxes(title_text="Intensity (a.u.)", tickfont=dict(size=20),
+        showgrid=False,
+        zeroline=False)
 
     output_path = output_folder / "nifty_gsas_background_comparison.pdf"
     fig.write_image(output_path)
@@ -631,6 +655,3 @@ peak_area_pub_table = make_peak_area_latex_table(
     df=peak_area_comparison,
     output_folder=gsas_output_folder,
 )
-
-
-print(peak_area_pub_table)
