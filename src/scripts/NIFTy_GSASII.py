@@ -378,8 +378,8 @@ def make_background_comparison_figure(datasets, output_folder):
     
         
     fig.update_layout(
-    width=1800,
-    height=1500,
+    width=1770,
+    height=1250,
     font=dict(family="Times New Roman", size=14),
     margin=dict(l=90, r=300, t=60, b=90),
     legend=dict(
