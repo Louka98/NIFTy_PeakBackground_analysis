@@ -376,58 +376,33 @@ def make_background_comparison_figure(datasets, output_folder):
             col=c,
         )
     
-    
+        
     fig.update_layout(
-    width=1300,
-    height=950,
+        width=1600,
+        height=1300,
+        margin=dict(l=120, r=260, t=80, b=120),
+    )
 
-    font=dict(
-        family="Times New Roman",
-        size=18,
-        color="black"
-    ),
-
-    margin=dict(
-        l=120,
-        r=230,
-        t=50,
-        b=110
-    ),
-
-    legend=dict(
-        font=dict(size=18),
-        x=1.03,
-        y=0.32,
-        xanchor="left",
-        yanchor="middle",
-        bgcolor="rgba(255,255,255,0)"
-    ),
-
-    annotations=[
-        dict(
-            text="Intensity (a.u.)",
-            x=-0.075,
-            y=0.5,
-            xref="paper",
-            yref="paper",
-            textangle=-90,
-            showarrow=False,
-            font=dict(size=28, family="Times New Roman", color="black")
-        ),
-        dict(
-            text="q (Å<sup>−1</sup>)",
-            x=0.5,
-            y=-0.08,
-            xref="paper",
-            yref="paper",
-            showarrow=False,
-            font=dict(size=28, family="Times New Roman", color="black")
-        )
-    ]
+    fig.add_annotation(
+    text="Intensity (a.u.)",
+    xref="paper", yref="paper",
+    x=-0.10, y=0.5,
+    showarrow=False,
+    textangle=-90,
+    font=dict(size=28, family="Times New Roman")
 )
 
-    fig.update_xaxes(title_text=None, tickfont=dict(size=18))
-    fig.update_yaxes(title_text=None, tickfont=dict(size=18))
+    fig.add_annotation(
+        text="q (Å<sup>−1</sup>)",
+        xref="paper", yref="paper",
+        x=0.5, y=-0.08,
+        showarrow=False,
+        font=dict(size=28, family="Times New Roman")
+    )
+
+
+    fig.update_xaxes(title_text=None)
+    fig.update_yaxes(title_text=None)
 
     output_path = output_folder / "nifty_gsas_background_comparison.pdf"
     fig.write_image(output_path)
