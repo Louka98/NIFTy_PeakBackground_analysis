@@ -155,6 +155,8 @@ synchrotron_cases = [
         gsas_background=d1090,
         peaks_to_show=[1, 6],
         kind="synchrotron",
+        nifty_peak_file="Denoised_data_10salts_90background.dat"
+        
     ),
     dict(
         label="2080",
@@ -165,6 +167,7 @@ synchrotron_cases = [
         gsas_background=d2080,
         peaks_to_show=[3, 5],
         kind="synchrotron",
+        nifty_peak_file="Denoised_data_20salts_80background.dat"
     ),
     dict(
         label="5050",
@@ -175,6 +178,7 @@ synchrotron_cases = [
         gsas_background=d5050,
         peaks_to_show=[2, 8],
         kind="synchrotron",
+        nifty_peak_file="Denoised_data_50salts_50background.dat"
     ),
     dict(
         label="8020",
@@ -185,6 +189,7 @@ synchrotron_cases = [
         gsas_background=d8020,
         peaks_to_show=[3, 13],
         kind="synchrotron",
+        nifty_peak_file="Denoised_data_80salts_20background.dat"
     ),
 ]
 
@@ -199,6 +204,8 @@ neutron_cases = [
         gsas_background=ds,
         peaks_to_show=[2, 5],
         kind="neutron",
+        nifty_peak_file="p_s.dat"
+        
     ),
     dict(
         label="sa",
@@ -209,6 +216,7 @@ neutron_cases = [
         gsas_background=dsa,
         peaks_to_show=[1, 11],
         kind="neutron",
+        nifty_peak_file="p_sa.dat"
     ),
     dict(
         label="ms",
@@ -219,6 +227,7 @@ neutron_cases = [
         gsas_background=dms,
         peaks_to_show=[3, 4],
         kind="neutron",
+        nifty_peak_file="p_ms.dat"
     ),
 ]
 
@@ -230,12 +239,15 @@ def load_comparison_case(case, folder):
     measured_array = read_array(folder, case["measured_file"])
     nifty_background_array = read_array(folder, case["nifty_background_file"])
     nifty_uncertainty_array = read_array(folder, case["nifty_uncertainty_file"])
+    nifty_peak_array = read_array(folder, case["nifty_peak_file"])
+
 
     x = get_x(x_array)
     measured = get_y(measured_array)
     nifty_background = get_y(nifty_background_array)
     nifty_uncertainty = get_y(nifty_uncertainty_array)
     gsas_background = np.asarray(case["gsas_background"], dtype=float)
+    nifty_peak_field = get_y(nifty_peak_array)
 
     if not (
         len(x)
@@ -261,6 +273,7 @@ def load_comparison_case(case, folder):
         nifty_uncertainty=nifty_uncertainty,
         gsas_background=gsas_background,
         peaks_to_show=case["peaks_to_show"],
+        nifty_peak_field=nifty_peak_field
     )
 
 
@@ -412,7 +425,12 @@ background_comparison_fig = make_background_comparison_figure(
 
 ####---- Peak detection ----####
 
-def get_peak_indices_for_comparison(x, y, kind):
+####---- Peak detection from NIFTy diffraction field ----####
+
+def get_peak_indices_for_comparison(x, nifty_peak_field, kind):
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(nifty_peak_field, dtype=float)
+
     if kind == "synchrotron":
         peaks, _ = find_peaks(
             y,
@@ -433,16 +451,9 @@ def get_peak_indices_for_comparison(x, y, kind):
     raise ValueError(f"Unknown kind: {kind}")
 
 
-####---- Fit peak areas after NIFTy and GSAS-II background subtraction ----####
+####---- Fit window-integrated Voigt peak area ----####
 
-def fit_peak_areas_for_background_method(
-    x,
-    measured,
-    background,
-    uncertainty,
-    peak_indices,
-    kind,
-):
+def fit_peak_area(x, y_subtracted, uncertainty, q_peak, kind):
     if kind == "synchrotron":
         window = 0.03
     elif kind == "neutron":
@@ -452,83 +463,68 @@ def fit_peak_areas_for_background_method(
 
     sigma0 = 0.01
     gamma0 = 0.01
-
-    y_subtracted = measured - background
-
-    peak_results = []
-
     dx = x[1] - x[0]
 
-    for i, p in enumerate(peak_indices):
-        peak_number = i + 1
-        x_peak = x[p]
+    mask = (x >= q_peak - window) & (x <= q_peak + window)
 
-        mask = (x >= x_peak - window) & (x <= x_peak + window)
+    x_m = x[mask]
+    y_m = y_subtracted[mask]
+    s_m = uncertainty[mask]
 
-        x_m = x[mask]
-        y_m = y_subtracted[mask]
-        s_m = uncertainty[mask]
+    if len(x_m) < 5:
+        return None
 
-        if len(x_m) < 5:
-            continue
+    baseline0 = np.median(y_m)
+    A0 = np.trapz(np.clip(y_m - baseline0, 0, None), x_m)
 
-        baseline0 = np.median(y_m)
-        A0 = np.trapz(np.clip(y_m - baseline0, 0, None), x_m)
+    p0 = [A0, q_peak, sigma0, gamma0, baseline0]
 
-        p0 = [A0, x_peak, sigma0, gamma0, baseline0]
+    lb = [
+        0.0,
+        q_peak - window / 3,
+        dx * 1e-3,
+        dx * 1e-3,
+        -np.inf,
+    ]
 
-        lb = [
-            0.0,
-            x_peak - window / 3,
-            dx * 1e-3,
-            dx * 1e-3,
-            -np.inf,
-        ]
+    ub = [
+        np.inf,
+        q_peak + window / 3,
+        window,
+        window,
+        np.inf,
+    ]
 
-        ub = [
-            np.inf,
-            x_peak + window / 3,
-            window,
-            window,
-            np.inf,
-        ]
+    try:
+        popt, _ = curve_fit(
+            voigt,
+            x_m,
+            y_m,
+            p0=p0,
+            bounds=(lb, ub),
+            maxfev=50000,
+        )
 
-        try:
-            popt, _ = curve_fit(
-                voigt,
-                x_m,
-                y_m,
-                p0=p0,
-                bounds=(lb, ub),
-                maxfev=50000,
-            )
+        y_fit = voigt(x_m, *popt)
 
-            y_fit = voigt(x_m, *popt)
+        area = np.trapz(y_fit - popt[-1], x_m)
+        sigma_area = trapezoid_area_uncertainty(x_m, s_m)
 
-            area = np.trapz(y_fit - popt[-1], x_m)
-            sigma_area = trapezoid_area_uncertainty(x_m, s_m)
+        return dict(
+            area=area,
+            sigma_area=sigma_area,
+            x=x_m,
+            y=y_m,
+            fit=y_fit,
+            sigma=s_m,
+            popt=popt,
+        )
 
-            peak_results.append(
-                dict(
-                    peak_number=peak_number,
-                    q=x_peak,
-                    area=area,
-                    sigma_area=sigma_area,
-                    x=x_m,
-                    y=y_m,
-                    sigma=s_m,
-                    fit=y_fit,
-                    popt=popt,
-                )
-            )
-
-        except (RuntimeError, ValueError):
-            continue
-
-    return peak_results
+    except (RuntimeError, ValueError):
+        return None
 
 
-####---- Compare peak areas: NIFTy subtraction vs GSAS-II subtraction ----####
+####---- Compare NIFTy and GSAS-II peak areas ----####
 
 def compare_peak_areas_after_background_subtraction(datasets):
     rows = []
@@ -537,107 +533,105 @@ def compare_peak_areas_after_background_subtraction(datasets):
     for d in datasets:
         x = np.asarray(d["x"], dtype=float)
         measured = np.asarray(d["measured"], dtype=float)
+        nifty_peak_field = np.asarray(d["nifty_peak_field"], dtype=float)
         nifty_background = np.asarray(d["nifty_background"], dtype=float)
         gsas_background = np.asarray(d["gsas_background"], dtype=float)
         uncertainty = np.asarray(d["nifty_uncertainty"], dtype=float)
         kind = d["kind"]
 
-        nifty_subtracted = measured - nifty_background
-
         peak_indices = get_peak_indices_for_comparison(
             x=x,
-            y=nifty_subtracted,
+            nifty_peak_field=nifty_peak_field,
             kind=kind,
         )
 
-        nifty_fits = fit_peak_areas_for_background_method(
-            x=x,
-            measured=measured,
-            background=nifty_background,
-            uncertainty=uncertainty,
-            peak_indices=peak_indices,
-            kind=kind,
-        )
+        y_nifty = measured - nifty_background
+        y_gsas = measured - gsas_background
 
-        gsas_fits = fit_peak_areas_for_background_method(
-            x=x,
-            measured=measured,
-            background=gsas_background,
-            uncertainty=uncertainty,
-            peak_indices=peak_indices,
-            kind=kind,
-        )
+        selected_peaks = d["peaks_to_show"]
 
-        all_fit_results[d["label"]] = {
-            "nifty": nifty_fits,
-            "gsas": gsas_fits,
-        }
+        all_fit_results[d["label"]] = {}
 
-        nifty_by_peak = {p["peak_number"]: p for p in nifty_fits}
-        gsas_by_peak = {p["peak_number"]: p for p in gsas_fits}
+        for i, p in enumerate(peak_indices):
+            peak_number = i + 1
 
-        common_peaks = sorted(set(nifty_by_peak) & set(gsas_by_peak))
+            if selected_peaks is not None and peak_number not in selected_peaks:
+                continue
 
-        for peak_number in common_peaks:
-            pn = nifty_by_peak[peak_number]
-            pg = gsas_by_peak[peak_number]
+            q_peak = x[p]
 
-            area_nifty = pn["area"]
-            sigma_nifty = pn["sigma_area"]
+            nifty_fit = fit_peak_area(
+                x=x,
+                y_subtracted=y_nifty,
+                uncertainty=uncertainty,
+                q_peak=q_peak,
+                kind=kind,
+            )
 
-            area_gsas = pg["area"]
-            sigma_gsas = pg["sigma_area"]
+            gsas_fit = fit_peak_area(
+                x=x,
+                y_subtracted=y_gsas,
+                uncertainty=uncertainty,
+                q_peak=q_peak,
+                kind=kind,
+            )
 
-            diff = area_nifty - area_gsas
-            sigma_diff = np.sqrt(sigma_nifty**2 + sigma_gsas**2)
+            if nifty_fit is None or gsas_fit is None:
+                continue
 
-            z = diff / sigma_diff if sigma_diff > 0 else np.nan
+            A_nifty = nifty_fit["area"]
+            A_gsas = gsas_fit["area"]
+
+            sigma_nifty = nifty_fit["sigma_area"]
+            sigma_gsas = gsas_fit["sigma_area"]
+
+            delta_A = A_nifty - A_gsas
+            delta_A_percent = 100 * delta_A / A_gsas if A_gsas != 0 else np.nan
 
             rows.append(
                 dict(
                     Dataset=d["label"],
-                    Kind=d["kind"],
+                    Kind=kind,
                     Peak=peak_number,
-                    q=pn["q"],
-                    NIFTy_area=area_nifty,
-                    NIFTy_sigma=sigma_nifty,
-                    GSASII_area=area_gsas,
-                    GSASII_sigma=sigma_gsas,
-                    Difference=diff,
-                    Difference_sigma=sigma_diff,
-                    z=z,
+                    q=q_peak,
+                    A_GSAS=A_gsas,
+                    sigma_GSAS=sigma_gsas,
+                    A_NIFTy=A_nifty,
+                    sigma_NIFTy=sigma_nifty,
+                    Delta_A=delta_A,
+                    Delta_A_percent=delta_A_percent,
                 )
             )
+
+            all_fit_results[d["label"]][peak_number] = {
+                "q": q_peak,
+                "NIFTy": nifty_fit,
+                "GSAS-II": gsas_fit,
+            }
 
     return pd.DataFrame(rows), all_fit_results
 
 
-peak_area_comparison, peak_fit_results = compare_peak_areas_after_background_subtraction(
-    datasets
-)
-
+####---- LaTeX table ----####
 
 def make_peak_area_latex_table(df, output_folder):
-    pm = r"\pm"
-    sigma = r"\sigma"
-
     table = pd.DataFrame({
         "Dataset": df["Dataset"],
         "Peak": [f"${int(p)}$" for p in df["Peak"]],
-        "q (Å⁻¹)": [f"${q:.2f}$" for q in df["q"]],
-        rf"$A_{{\mathrm{{NIFTy}}}} {pm} {sigma}$": [
+        r"$q$ (\AA$^{-1}$)": [f"${q:.2f}$" for q in df["q"]],
+
+        r"$A_{\mathrm{GSAS-II}}$": [
             format_with_uncertainty(a, u)
-            for a, u in zip(df["NIFTy_area"], df["NIFTy_sigma"])
+            for a, u in zip(df["A_GSAS"], df["sigma_GSAS"])
         ],
-        rf"$A_{{\mathrm{{GSAS-II}}}} {pm} {sigma}$": [
+
+        r"$A_{\mathrm{NIFTy}}$": [
             format_with_uncertainty(a, u)
-            for a, u in zip(df["GSASII_area"], df["GSASII_sigma"])
+            for a, u in zip(df["A_NIFTy"], df["sigma_NIFTy"])
         ],
-        rf"$\Delta A {pm} {sigma}$": [
-            format_with_uncertainty(a, u)
-            for a, u in zip(df["Difference"], df["Difference_sigma"])
-        ],
-        r"$z$": [f"${z:.2f}$" for z in df["z"]],
+
+        r"$\Delta A$": [f"${x:.3g}$" for x in df["Delta_A"]],
+        r"$\Delta A$ (\%)": [f"${x:.1f}$" for x in df["Delta_A_percent"]],
     })
 
     latex_path = output_folder / "peak_area_nifty_vs_gsasii_table.tex"
@@ -651,6 +645,7 @@ def make_peak_area_latex_table(df, output_folder):
     return table
 
 
+peak_area_comparison, peak_fit_results = compare_peak_areas_after_background_subtraction(datasets)
 peak_area_pub_table = make_peak_area_latex_table(
     df=peak_area_comparison,
     output_folder=gsas_output_folder,
