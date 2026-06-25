@@ -304,8 +304,8 @@ def make_background_comparison_figure(datasets, output_folder):
             [{"colspan": 2}, None],
         ],
         subplot_titles=["(a)", "(b)", "(c)", "(d)", "(e)", "(f)", "(g)"],
-        horizontal_spacing=0.08,
-        vertical_spacing=0.10,
+        horizontal_spacing=0.04,
+        vertical_spacing=0.07,
     )
 
     positions = [(1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 2), (4, 1)]
@@ -379,27 +379,47 @@ def make_background_comparison_figure(datasets, output_folder):
         
     fig.update_layout(
     width=1900,
-    height=1150,
-    margin=dict(l=230, r=220, t=70, b=150)
+    height=1200,
+    font=dict(
+        family="Times New Roman",
+        size=22
+    ),
+    margin=dict(
+        l=180,
+        r=260,
+        t=70,
+        b=140
+    ),
+    legend=dict(
+        font=dict(size=24),
+        x=1.01,
+        y=0.88,
+        xanchor="left",
+        yanchor="top",
+        bgcolor="rgba(255,255,255,0)"
+    )
+)
+
+    fig.add_annotation(
+        text="Intensity (a.u.)",
+        xref="paper",
+        yref="paper",
+        x=-0.11,
+        y=0.52,
+        showarrow=False,
+        textangle=-90,
+        font=dict(size=28, family="Times New Roman")
     )
 
     fig.add_annotation(
-    text="Intensity (a.u.)",
-    xref="paper", yref="paper",
-    x=-0.16, y=0.55,
-    showarrow=False,
-    textangle=-90,
-    font=dict(size=24, family="Times New Roman")
+        text="q (Å<sup>−1</sup>)",
+        xref="paper",
+        yref="paper",
+        x=0.43,
+        y=-0.08,
+        showarrow=False,
+        font=dict(size=28, family="Times New Roman")
     )
-
-    fig.add_annotation(
-    text="q (Å<sup>−1</sup>)",
-    xref="paper", yref="paper",
-    x=0.45, y=-0.09,
-    showarrow=False,
-    font=dict(size=24, family="Times New Roman")
-    )
-
     fig.update_xaxes(title_text=None)
     fig.update_yaxes(title_text=None)
 
