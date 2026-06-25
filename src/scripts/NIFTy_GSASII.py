@@ -378,61 +378,27 @@ def make_background_comparison_figure(datasets, output_folder):
     
         
     fig.update_layout(
-    width=1800,
-    height=1400,
-    font=dict(
-        family="Times New Roman",
-        size=16
-    ),
-    margin=dict(
-        l=180,
-        r=330,
-        t=80,
-        b=150
-    ),
+    width=1400,
+    height=1000,
+    font=dict(family="Times New Roman", size=14),
+    margin=dict(l=90, r=40, t=60, b=80),
     legend=dict(
-        font=dict(size=18),
-        x=1.02,
-        y=0.75,
+        font=dict(size=15),
+        x=0.72,
+        y=0.78,
         xanchor="left",
-        yanchor="middle",
-        bgcolor="rgba(255,255,255,0)"
+        yanchor="top",
+        bgcolor="rgba(255,255,255,0.8)"
     )
 )
 
-    fig.add_annotation(
-        text="Intensity (a.u.)",
-        xref="paper",
-        yref="paper",
-        x=-0.09,
-        y=0.50,
-        showarrow=False,
-        textangle=-90,
-        font=dict(size=22, family="Times New Roman")
-    )
+    fig.update_xaxes(title_text=None, tickfont=dict(size=14))
+    fig.update_yaxes(title_text=None, tickfont=dict(size=14))
 
-    fig.add_annotation(
-        text="q (Å<sup>−1</sup>)",
-        xref="paper",
-        yref="paper",
-        x=0.43,
-        y=-0.07,
-        showarrow=False,
-        font=dict(size=22, family="Times New Roman")
-    )
-    fig.update_xaxes(
-        title_text=None,
-        tickfont=dict(size=16),
-        showgrid=True,
-        zeroline=False
-    )
+    fig.update_yaxes(title_text="Intensity (a.u.)", row=2, col=1, title_font=dict(size=18), tickfont=dict(size=14), showgrid=True, zeroline=False)
 
-    fig.update_yaxes(
-        title_text=None,
-        tickfont=dict(size=16),
-        showgrid=True,
-        zeroline=False
-    )
+    fig.update_xaxes(title_text="q (Å⁻¹)", row=4, col=1, title_font=dict(size=18), tickfont=dict(size=14), showgrid=True, zeroline=False)
+
 
     output_path = output_folder / "nifty_gsas_background_comparison.pdf"
     fig.write_image(output_path)
