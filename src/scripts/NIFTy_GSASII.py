@@ -378,38 +378,56 @@ def make_background_comparison_figure(datasets, output_folder):
     
     
     fig.update_layout(
-    width=1000,
-    height=700,
-    xaxis_title="q (Å⁻¹)",
-    yaxis_title="Intensity (a.u.)",
+    width=1300,
+    height=950,
+
     font=dict(
         family="Times New Roman",
-        size=16
+        size=18,
+        color="black"
     ),
-    xaxis_title_font=dict(size=20),
-    yaxis_title_font=dict(size=20),
-    margin=dict(
-        l=70,
-        r=20,
-        t=20,
-        b=70
-    ),
-    legend=dict(
-        font=dict(size=16),
-        x=0.02,
-        y=0.98,
-        xanchor="left",
-        yanchor="top"
-    )
-        )
-    
 
-    fig.update_xaxes(title_text="q (Å⁻¹)", tickfont=dict(size=20),
-        showgrid=True,
-        zeroline=True)
-    fig.update_yaxes(title_text="Intensity (a.u.)", tickfont=dict(size=20),
-        showgrid=False,
-        zeroline=False)
+    margin=dict(
+        l=120,
+        r=230,
+        t=50,
+        b=110
+    ),
+
+    legend=dict(
+        font=dict(size=18),
+        x=1.03,
+        y=0.32,
+        xanchor="left",
+        yanchor="middle",
+        bgcolor="rgba(255,255,255,0)"
+    ),
+
+    annotations=[
+        dict(
+            text="Intensity (a.u.)",
+            x=-0.075,
+            y=0.5,
+            xref="paper",
+            yref="paper",
+            textangle=-90,
+            showarrow=False,
+            font=dict(size=28, family="Times New Roman", color="black")
+        ),
+        dict(
+            text="q (Å<sup>−1</sup>)",
+            x=0.5,
+            y=-0.08,
+            xref="paper",
+            yref="paper",
+            showarrow=False,
+            font=dict(size=28, family="Times New Roman", color="black")
+        )
+    ]
+)
+
+    fig.update_xaxes(title_text=None, tickfont=dict(size=18))
+    fig.update_yaxes(title_text=None, tickfont=dict(size=18))
 
     output_path = output_folder / "nifty_gsas_background_comparison.pdf"
     fig.write_image(output_path)
@@ -421,7 +439,10 @@ background_comparison_fig = make_background_comparison_figure(
     datasets=datasets,
     output_folder=gsas_output_folder,
 )
-
+import plotly.io as pio
+print(type(background_comparison_fig))
+pio.renderers.default = "browser"
+background_comparison_fig.show()
 
 ####---- Peak detection ----####
 
