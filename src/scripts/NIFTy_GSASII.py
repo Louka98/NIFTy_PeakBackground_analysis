@@ -295,18 +295,18 @@ def make_background_comparison_figure(datasets, output_folder):
     nifty_uncertainty_color = "rgba(230,75,53,0.20)"
 
     fig = make_subplots(
-        rows=4,
-        cols=2,
-        specs=[
-            [{}, {}],
-            [{}, {}],
-            [{}, {}],
-            [{"colspan": 2}, None],
-        ],
-        subplot_titles=["(a)", "(b)", "(c)", "(d)", "(e)", "(f)", "(g)"],
-        horizontal_spacing=0.04,
-        vertical_spacing=0.07,
-    )
+    rows=4,
+    cols=2,
+    specs=[
+        [{}, {}],
+        [{}, {}],
+        [{}, {}],
+        [{"colspan": 2}, None],
+    ],
+    subplot_titles=["(a)", "(b)", "(c)", "(d)", "(e)", "(f)", "(g)"],
+    horizontal_spacing=0.08,
+    vertical_spacing=0.11,
+)
 
     positions = [(1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 2), (4, 1)]
 
@@ -378,24 +378,24 @@ def make_background_comparison_figure(datasets, output_folder):
     
         
     fig.update_layout(
-    width=1900,
-    height=1200,
+    width=1800,
+    height=1400,
     font=dict(
         family="Times New Roman",
-        size=22
+        size=16
     ),
     margin=dict(
         l=180,
-        r=260,
-        t=70,
-        b=140
+        r=330,
+        t=80,
+        b=150
     ),
     legend=dict(
-        font=dict(size=24),
-        x=1.01,
-        y=0.88,
+        font=dict(size=18),
+        x=1.02,
+        y=0.75,
         xanchor="left",
-        yanchor="top",
+        yanchor="middle",
         bgcolor="rgba(255,255,255,0)"
     )
 )
@@ -404,11 +404,11 @@ def make_background_comparison_figure(datasets, output_folder):
         text="Intensity (a.u.)",
         xref="paper",
         yref="paper",
-        x=-0.11,
-        y=0.52,
+        x=-0.09,
+        y=0.50,
         showarrow=False,
         textangle=-90,
-        font=dict(size=28, family="Times New Roman")
+        font=dict(size=22, family="Times New Roman")
     )
 
     fig.add_annotation(
@@ -416,12 +416,23 @@ def make_background_comparison_figure(datasets, output_folder):
         xref="paper",
         yref="paper",
         x=0.43,
-        y=-0.08,
+        y=-0.07,
         showarrow=False,
-        font=dict(size=28, family="Times New Roman")
+        font=dict(size=22, family="Times New Roman")
     )
-    fig.update_xaxes(title_text=None)
-    fig.update_yaxes(title_text=None)
+    fig.update_xaxes(
+        title_text=None,
+        tickfont=dict(size=16),
+        showgrid=True,
+        zeroline=False
+    )
+
+    fig.update_yaxes(
+        title_text=None,
+        tickfont=dict(size=16),
+        showgrid=True,
+        zeroline=False
+    )
 
     output_path = output_folder / "nifty_gsas_background_comparison.pdf"
     fig.write_image(output_path)
