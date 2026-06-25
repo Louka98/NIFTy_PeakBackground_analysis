@@ -378,32 +378,27 @@ def make_background_comparison_figure(datasets, output_folder):
     
         
     fig.update_layout(
-        width=1800,
-        height=1300,
-        margin=dict(
-        l=120,
-        r=80,
-        t=50,
-        b=120)
+    width=1900,
+    height=1150,
+    margin=dict(l=230, r=220, t=70, b=150)
     )
 
     fig.add_annotation(
     text="Intensity (a.u.)",
     xref="paper", yref="paper",
-    x=-0.08, y=0.5,
+    x=-0.16, y=0.55,
     showarrow=False,
     textangle=-90,
-    font=dict(size=20, family="Times New Roman")
-)
-
-    fig.add_annotation(
-        text="q (Å<sup>−1</sup>)",
-        xref="paper", yref="paper",
-        x=0.5, y=-0.06,
-        showarrow=False,
-        font=dict(size=20, family="Times New Roman")
+    font=dict(size=24, family="Times New Roman")
     )
 
+    fig.add_annotation(
+    text="q (Å<sup>−1</sup>)",
+    xref="paper", yref="paper",
+    x=0.45, y=-0.09,
+    showarrow=False,
+    font=dict(size=24, family="Times New Roman")
+    )
 
     fig.update_xaxes(title_text=None)
     fig.update_yaxes(title_text=None)
