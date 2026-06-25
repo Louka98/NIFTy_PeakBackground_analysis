@@ -381,11 +381,11 @@ def make_background_comparison_figure(datasets, output_folder):
     width=1400,
     height=1000,
     font=dict(family="Times New Roman", size=14),
-    margin=dict(l=90, r=40, t=60, b=80),
+    margin=dict(l=90, r=300, t=60, b=90),
     legend=dict(
-        font=dict(size=15),
-        x=0.72,
-        y=0.78,
+        font=dict(size=16),
+        x=1.02,
+        y=0.68,
         xanchor="left",
         yanchor="top",
         bgcolor="rgba(255,255,255,0.8)"
