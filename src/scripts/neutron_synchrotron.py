@@ -555,7 +555,7 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, synchrotron
         ax[r1, 1].text(0.02, 0.95, f"({chr(100 + 4*i)})", transform=ax[r1, 1].transAxes, va="top")
 
     fig.tight_layout()
-    plt.show()
+    #plt.show()
 
     return df_pub, fig
 

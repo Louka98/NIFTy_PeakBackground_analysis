@@ -411,9 +411,9 @@ background_comparison_fig = make_background_comparison_figure(
     output_folder=gsas_output_folder,
 )
 import plotly.io as pio
-print(type(background_comparison_fig))
-pio.renderers.default = "browser"
-background_comparison_fig.show()
+#print(type(background_comparison_fig))
+#pio.renderers.default = "browser"
+#background_comparison_fig.show()
 
 ####---- Peak detection ----####
 
