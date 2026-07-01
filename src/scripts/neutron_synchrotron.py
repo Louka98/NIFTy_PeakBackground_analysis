@@ -3,7 +3,7 @@ import math
 import zipfile
 from decimal import Decimal, ROUND_HALF_UP
 import matplotlib
-matplotlib.use("MacOSX")
+#matplotlib.use("MacOSX")
 
 import numpy as np
 import pandas as pd
