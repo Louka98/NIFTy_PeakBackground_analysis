@@ -10,6 +10,7 @@ channels:
 dependencies:
   - python=3.10
   - pandas
+  - scipy 
   - numpy
   - plotly
   - matplotlib
