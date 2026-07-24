@@ -13,6 +13,10 @@
 \usepackage{float}
 \usepackage{placeins}
 \raggedbottom % try this to control fig floating?
+
+\newcommand{\rt}[1]{\textcolor{red}{#1}}
+\newcommand{\bt}[1]{\textcolor{blue}{#1}}
+
 \begin{document}
 
 % Title
@@ -21,13 +25,17 @@
 \begin{abstract}
 
 %Intro:
-Accurate background reconstruction is a fundamental step in diffraction data analysis because the extracted peak intensities are subsequently used for crystallographic interpretation. Experimental diffraction patterns inevitably contain background contributions arising from diffuse scattering as well as instrumental and sample-environment effects.
+Accurate background estimation is a fundamental step in neutron and $X$-ray diffraction data analysis because the extracted peak intensities are subsequently used for crystallographic analysis.%\rt{interpretation}
+Measured powder diffraction patterns inevitably contain background contributions arising from diffuse scattering as well as instrumental and sample-environment effects.
 %Problem:
- Conventional approaches typically rely on predefined analytical functions, which may be insufficiently flexible to describe complex background morphologies and rarely provide uncertainty estimates associated with the reconstructed signal.
+ Conventional approaches typically rely on predefined analytical functions, which may be insufficiently flexible to describe complex background morphologies and rarely provide uncertainty estimates associated with the reconstructed signal \rt{(not for abstract)}.
 %Method: 
- In this work, Numerical Information Field Theory (NIFTy), a probabilistic inference framework originally developed for astrophysical imaging applications, is adapted for background reconstruction in one-dimensional diffraction patterns. The observed signal is modeled as a superposition of correlated latent fields representing the background and Bragg reflections, allowing both components to be inferred simultaneously within uncertainty quantification.
+ In this work, Numerical Information Field Theory (NIFTy), a probabilistic inference framework originally developed for astrophysical imaging applications, is adapted for background \rt{reconstruction} in one-dimensional diffraction patterns.
+ The observed signal is modeled as a superposition of correlated latent fields representing the background and Bragg reflections, allowing both components to be inferred simultaneously within uncertainty quantification.
 %Results:
-Validation through integrated peak-area analysis demonstrates that the reconstructed diffraction patterns remain statistically consistent with the measured data within the propagated uncertainties. The method is applicable to both X-ray and neutron diffraction datasets of diverse background morphologies, demonstrating the potential of latent-field inference as a flexible and uncertainty-aware approach to diffraction background reconstruction.
+Validation through integrated peak-area analysis demonstrates that the reconstructed diffraction patterns remain statistically consistent with the measured data within the propagated uncertainties.
+\rt{(IMHO: that can be also omitted:)}
+The method is applicable both to X-ray and neutron diffraction datasets of diverse background morphologies, demonstrating the potential of latent-field inference as a flexible and uncertainty-aware approach to diffraction background \rt{reconstruction}.
 
 
 
@@ -40,26 +48,71 @@ Validation through integrated peak-area analysis demonstrates that the reconstru
 
 %%%% What is the problem and tools ? + ~30 Citations %%%%%
 
-Neutron and X-ray diffraction (XRD) patterns are essential to reveal a sample's atomic composition, as well as its phase distribution \cite{1,15, 24}. It is significant how much information the peak coordinates in a 1-D diffraction data can tell us about the phases and their corresponding quantities \cite{2}. Nevertheless, despite the utility of these data, they tend to be affected by crystal defects, background interference, etc. \cite{3}. In simple words, the background is an extra intensity value that is coming from coherent and incoherent scattering: air scattering, sample holder contributions, etc. \cite{4} basically any other unrelated sources, rather than the sample itself. It manifests as an amorphous signal beneath the Bragg peaks \cite{5}. The background randomly and non-uniformly increases the height of the peaks leading to a lower quality of data, hence, inaccurate analysis and results. \cite{6,7}.
+Neutron and $X$-ray diffraction (XRD) patterns are essential to reveal a sample's crystal structure and phase composition~\cite{1,15, 24}.
+Peak characteristics composed of intensity, position, shape
+%\rt{(characteristics -- including their intensity, position, and shape --)}
+in a 1-D diffraction data can tell us about the phases and their corresponding quantities~\cite{2}.
+%\rt{(perhaps more fundamental reference, like book of Pecharsky Fundamentals of PD)}.
+Nevertheless, despite the utility of these data, their quality %\rt{they (quality (?) of the data)}
+tend to be affected by background contributions and statistical noise. These contributions arise from inelastic, multiple and diffuse scattering which one may struggle to distinguish from the wanted data \cite{3}. 
+%\rt{background interference}, etc.
+%\rt{(citation does not fit in here)}.
+In simple words, the background is an unavoidable extra intensity value originating from inelastic scattering, it can be an air scattering,
+sample holder contributions, detector noise, $X$-ray fluorescence, incomplete monochromatization etc. \cite{2,3,28},
+basically any other unrelated sources, rather than the crystal itself, which influences the data quality.
 
-To address the data quality issue, a wide range of strategies for background estimation and subtraction have been explored across different experimental modalities, including both one- or two-dimensional (1D/2D) data. A classic approach is the rolling-ball algorithm, originally developed for 2D biomedical images processing \cite{13}, and was subsequently adapted to 1D spectroscopic signals \cite{17}. For 1D traces, the rolling-ball algorithm models the background by virtually placing a rolling sphere under the curve. By appropriately controlling the radius $r$ parameter, points that are achieved by the sphere are assigned to the background, while, the high-intensity data points are preserved as they are most likely peaks \cite{14}. The algorithm is solely a baseline correction technique, therefore, random noise in the original data inevitably remains present after background subtraction. To mitigate such residual noise without imposing a fixed baseline form, locally adaptive PCA-based denoising has been shown to preserve diffraction features while suppressing noise in practice \cite{11}.
+%%citation 4 and 5 were removed - if not used later i will have to remove them from bib
 
-In another work, with an emphasis on two-dimensional XRD experimental patterns, \cite{15} trained an end-to-end convolutional neural network (CNN) with the primary goal of detecting phase regions directly from raw XRD images, while the background cleaning happens implicitly by the convolutional filter layers within the deep neural network. This also means that their CNN architecture is dependent on 2D convolutional kernels that work mainly for phase detection in parallel to background reduction. Consequently, this solution is data-format dependent and cannot be used for one-dimensional diffraction patterns without modification. The authors argued that working exclusively on two-dimensional XRD raw data prevents from data loss that is typically resulted from converting two-dimensional to one-dimensional diffraction patterns. Nonetheless, not all diffractometers are equipped with two-dimensional detectors. Therefore, we end up with large and non-negligible datasets of one-dimensional diffractograms that worth analysis. 
+% It manifests as an \rt{amorphous signal (diffuse/scattering from amorphous materials is another origin of the background, located)} beneath the Bragg peaks \cite{5} \rt{(citation does not fit here)}.
+% The background randomly and non-uniformly increases/decreases the height of the peaks, leading to lower-quality data and, consequently, inaccurate analysis and results. \cite{6,7}
+% \rt{The work Guo2024a actually shows how useful background can be. We have to keep in mind through the paper, that sometimes background is of value, as for nanocrystalline/diffuse scattering (for me: find more examples).}
+
+To address the data quality issue, a wide range of strategies for background estimation and subtraction have been explored across different experimental modalities, including both one- or two-dimensional (1D/2D) data.
+A classic approach is the rolling-ball algorithm, originally developed for 2D biomedical images processing \cite{13}, and was subsequently adapted to 1D spectroscopic signals \cite{17}.
+For 1D traces, the rolling-ball algorithm models the background by virtually placing a rolling sphere under the curve.
+By appropriately controlling the radius $r$ parameter, points that are achieved by the sphere are assigned to the background, while, the high-intensity data points are preserved as they are most likely peaks \cite{14}.
+The algorithm is solely a baseline correction technique, therefore, random noise
+%\rt{(perhaps mention earlier, that the noise originates from insufficient statistics, beam fluctuations etc)}
+in the original data inevitably remains present after background subtraction.
+To mitigate such residual noise without imposing a fixed baseline form, locally adaptive principal component analysis (PCA) based denoising has been shown to preserve diffraction features while suppressing noise in practice \cite{11}.
+
+From a machine-learning perspective, \cite{15} focused on 2D
+XRD experimental patterns and trained
+an end-to-end convolutional neural network (CNN) to directly identify phase regions from
+raw XRD images. In their approach, background suppression is performed
+implicitly by the convolutional filter layers learned during training
+the deep neural network rather than through an explicit background-estimation step. As a result, the proposed CNN architecture is dependent on 2D convolutional kernels that work mainly for phase detection in parallel to background reduction.
+Consequently, this solution is data-format dependent and cannot be used for 1D diffraction patterns without modification.
+The authors argued that operating exclusively on raw 2D XRD patterns prevents data loss associated with converting 2D to 1D diffraction patterns.
+Nonetheless, not all diffractometers are equipped with 2D detectors. Therefore, we end up with large and non-negligible datasets of 1D diffractograms that are worth analyzing. 
+
+
+In crystallography, the commonly applied approaches for background estimation are analytical functions, including low-order functions and Chebyshev polynomials, which are built-in options in the widely used Rietveld refinement programs such as EXPO, FullProf, and GSAS-II \cite{23,19,18,20,21, 24}. 
+These methods aim to describe the observed background as a smooth curve whose coefficients are optimized along side the structural parameters \cite{22}, allowing for a simple and efficient baseline correction.
+While effective for diffraction patterns with relatively smooth and flat backgrounds, such polynomial approximations may be insufficiently robust to handle complex or highly varying backgrounds as it might be encountered in experiments \cite{22, 25, 26}.
 
 
 
-In crystallography, the commonly applied approaches for background modeling are analytical functions, including low-order functions and Chebyshev polynomials, which are built-in options in the widely used Rietveld refinement programs such as EXPO, FullProf, and GSAS-II \cite{23,19,18,20,21, 24}. 
-These methods aim to describe the observed background as a smooth curve whose coefficients are optimized along side the structural parameters \cite{22}, allowing for a simple and efficient baseline correction. While effective for diffraction patterns with relatively smooth and flat backgrounds, such polynomial approximations are often insufficiently robust to handle denoising of complex or highly varying backgrounds as it might be encountered in noisy measurement environments with amorphous phases \cite{22, 25, 26}. 
+\rt{(One should also have in mind and/or note here, that often refinement or crystal structure solution is not needed, and semi quantitave estimates by e.g. a single diffraction peak are needed from diffraction pattern.)}
 
 
-To ensure accurate analysis with high-quality $X$-ray and neutron diffraction patterns, the limitations discussed above have inspired approaches that do not impose a fixed polynomial form of the background. Among these, the Baseline Estimation and Denoising with Sparsity (BEADS) algorithm offers a powerful alternative, decomposing the observed pattern ($y$) into the sum of a slowly varying (low-frequency) baseline $b$ and a sparse peak component $s$ \cite{10,9}. The method estimates the background by penalizing rapid changes in $y$. Simultaneously it uses $l1$ penalty to suppress noise by shrinking small residual fluctuations toward zero. Since BEADS assumes a smoothly varying background and sparsely supported peaks, non-smooth background and overlapping peaks (i.e., reduced sparsity) may not be captured by the smooth baseline nor by the sparsity-promoting peak component.
+To ensure accurate analysis of $X$-ray and neutron diffraction patterns, the limitations discussed above have inspired approaches that do not impose a fixed polynomial form of the background.
+Among these, the Baseline Estimation and Denoising with Sparsity (BEADS) algorithm offers a powerful alternative, decomposing the observed pattern ($y$) into the sum of a slowly varying (low-frequency) baseline $b$ and a sparse peak component $s$ \cite{10,9}.
+The method estimates the background by penalizing rapid changes in $y$. Simultaneously it uses $l1$ penalty to suppress noise by shrinking small residual fluctuations toward zero.
+Since BEADS assumes a smoothly varying background and sparsely supported peaks, non-smooth background and overlapping peaks (i.e., reduced sparsity) may not be captured by the smooth baseline nor by the sparsity-promoting peak component.
 As a consequence, the background and the peaks can be over or under estimated. In addition, the outcome may vary depending on the regularization parameterization, which affects results reproducibility. 
 
 
-Therefore, robust background subtraction continues to be an active and unresolved challenge in diffraction data analysis \cite{3}. Two major challenges are particularly motivating for further work in this problem. First, there is a lack of reproducibility in the final background-free results, often stemming from manual baseline picking and assumption-based methods. Second, the non-linear and highly sample-specific behavior of the background \cite{16,15} is not always detectable especially in the presence of high curves and rapid changes in the background. Moreover, and most importantly, the uncertainty associated with the signal after background subtraction is seldom quantified, further limiting the reliability of the extracted features and posing challenges for rigorous statistical error propagation.
+Therefore, robust background subtraction continues to be an active research problem in diffraction data analysis \cite{28}.
+Two major challenges are particularly motivating for further work in this problem. First, there is a lack of reproducibility in the final background-free results, often stemming from manual baseline picking and assumption-based methods. Second, the non-linear and highly sample-specific behavior of the background \cite{16,15} is not always detectable especially in the presence of high curves and rapid changes in the background. Moreover, and most importantly, the uncertainty associated with the signal after background subtraction is seldom quantified, further limiting the reliability of the extracted features and posing challenges for rigorous statistical error propagation.
 
 
-Motivated by these challenges, we adapted a Numerical Information Field Theory (NIFTy)–based approach, more precisely, the latent-space field-tension method that was originally developed for astrophysical component separation in X-ray imaging \cite{27}. In our adaptation, both the background and the Bragg peak intensities in powder diffraction data are treated as correlated latent fields. This formulation allows the model to capture non-linear variations in the background without being restricted to polynomial functions modeling. With few required prior parameters about the background changes and the expected peak characteristics, this method, ensures reproducibility of the final diffraction pattern under uncertainty and while preserving the physical features (peaks).
+Motivated by these challenges, we adapted a Numerical Information Field Theory (NIFTy)-based approach, specifically the latent-space field-tension method originally developed for astrophysical component separation in $X$-ray imaging \cite{27}. In our workflow, both the background contribution and the Bragg-peak signal in powder diffraction data are modeled as latent fields, i.e., underlying signal components that are not directly observed but inferred from the measured diffraction pattern. Furthermore, neighboring points within each component are assumed to be statistically correlated rather than independent. Consequently, both the background and the Bragg-peak signal are treated as correlated latent fields throughout this work.
+
+%\rt{correlated latent fields (VK: is this a rigorous mathematical term? otherwise one has to explain)}.
+Both correlated latent fields are inferred simultaneously from the measured diffraction pattern within a variational inference framework, which approximates the posterior distribution of the underlying signal components. This formulation enables the model to capture complex and non-linear variations in the background without relying on predefined analytical forms such as polynomial background models. By incorporating a small number of physically motivated prior assumptions about the expected smoothness of the background and the characteristics of Bragg peaks, the method provides a probabilistic reconstruction of both components together with their associated uncertainties. As a result, the reconstructed diffraction signal preserves key physical features, including peak positions, intensities, and integrated peak areas.
+
+%(peaks \rt{(shape, area, intensity, or altogether)}).
 \begin{comment}
 In addition to that, it handles the overlapping peaks-merging more effectively while converting the space from 2$\theta$ to momentum transfer (Q), and reduces measurement noise significantly. An crucial advantage is that it produces full posterior uncertainty estimates for the reconstructed diffraction intensities, which in turn strengthens the reliability of subsequent quantitative and machine learning analyses.
     
@@ -106,10 +159,10 @@ To obtain samples with different background levels, distinct amounts of the \ch{
         \cmidrule(lr){2-4} \cmidrule(lr){5-7}
         & \textbf{\ch{NaCl}} & \textbf{\ch{MgCl}} & \textbf{\ch{KCl}} & \textbf{\ch{NaCl}} & \textbf{\ch{MgCl}} &\textbf{\ch{KCl}} \\
         \midrule
-        Mixture 1 & 1.00 & 0.42 & 0.59 & 50\% & 21\% & 29\% \\
+        Mixture M & 1.00 & 0.42 & 0.59 & 50\% & 21\% & 29\% \\
         \bottomrule
     \end{tabular}
-    \caption{Quantitative composition of the mixture}
+    \caption{Quantitative composition of the salts mixture}
     \label{tab:samples}
 \end{table}
 
@@ -139,7 +192,7 @@ To obtain samples with different background levels, distinct amounts of the \ch{
         \toprule
         \textbf{} & \multicolumn{2}{c}{\textbf{Weight in gram}} & \multicolumn{2}{c}{\textbf{Percentage \%}} \\
         \cmidrule(lr){2-3} \cmidrule(lr){4-5}
-        & \textbf{Mixture 1} & \textbf{ \ch{SiO_2}} & \textbf{Mixture 1} & \textbf{ \ch{SiO_2}}  \\
+        & \textbf{Mixture M} & \textbf{ \ch{SiO_2}} & \textbf{Mixture M} & \textbf{ \ch{SiO_2}}  \\
         \midrule
         Sample 1 & 0.008 & 0.07 & 10\% & 90\% \\
         Sample 2 & 0.01 & 0.04 & 20\% & 80\% \\
@@ -147,7 +200,7 @@ To obtain samples with different background levels, distinct amounts of the \ch{
         Sample 4 & 0.11 & 0.02 & 80\% & 20\% \\
         \bottomrule
     \end{tabular}
-    \caption{Mass and percentage ratios of \ch{SiO_2} and mixture 1 creating samples for Synchrotron high-resolution XRD}
+    \caption{Mass and percentage ratios of \ch{SiO_2} and mixture M creating samples for Synchrotron high-resolution XRD}
     \label{tab:synchrotron}
 \end{table}
 
@@ -156,11 +209,24 @@ To obtain samples with different background levels, distinct amounts of the \ch{
     The lab $X$-ray experiment of the backgrounded-powders was carried out at Heinz Maier-Leibnitz Zentrum using XRD Empyrean of Malvern Panalytical. The prepared XRD powder patterns were recorded for a period of 25 minutes each; from the start angle of 7.0° until 80.0° with a step size of 0.004° and a scan speed of 0.006°. For these experiments, a molybdenum $X$-ray source was utilized with a wavelength $(\lambda)$ of $K\alpha$ 0.7107~\AA.   
 \end{comment}
 
-The $X$-ray diffraction measurements of the four samples were performed by Momentum Transfer GmbH (a venture of Chemovator GmbH) at the European Synchrotron Radiation Facility (ESRF), at beamline ID31 in Grenoble, France. Measurements were taken in transmission geometry under ambient conditions using a high-resolution synchrotron powder diffraction setup. A short wavelength (high photon energy) of $\lambda = 0.165\AA$ (corresponding to an energy of approximately 75~keV) was used to obtain a high-precision data. Diffraction patterns were recorded with a Pilatus3 X CdTe 2M detector and were later provided as 1D diffraction patterns, showing intensity as a function of 2$\theta$ over the range $0^{\circ}$-$14^{\circ}$.
+The $X$-ray diffraction measurements of the four samples were performed by Momentum Transfer GmbH (a venture of Chemovator GmbH) at the European Synchrotron Radiation Facility (ESRF), at beamline ID31 in Grenoble, France. Measurements were taken in transmission geometry under ambient conditions using a high-resolution synchrotron powder diffraction setup. A short wavelength (high photon energy) of $\lambda = 0.165\AA$ (corresponding to an energy of approximately 75~keV) was used.
+%\rt{to obtain a high-precision data (to remove)}.
+Diffraction patterns were recorded with a Pilatus3 X CdTe 2M detector and azimuthally integrated to 1D diffraction patterns, showing intensity as a function of 2$\theta$ over the range $0^{\circ}$-$14^{\circ}$.
 
 
-To broaden the applicability of this method to other types of experiments, a three of silicon powder ($\ch{Si}$) neutron diffraction patterns of different characteristics were employed. The first ($\ch{Si}$) neutron diffraction pattern was measured experimentally by a collaborator using (SPODI --- add details later; instrument name, facility, neutron wavelength and detector), while the second was generated through Monte Carlo ray-tracing simulations using McStas, to include higher instrumental noise and higher incoherent background magnitude. The simulated neutron diffraction pattern was generated using the Simple Monochromator Diffractometer for Powders instrument from Institut Laue-Langevin (ILL). A bunch of essential parameters before starting the neutron diffraction simulation was configured as following: $\lambda$ = 1.5482~\AA, $d$-spacing = 3.355~\AA, source-to-monochromator distance (L1) = $17\,\text{cm}$, monochromator-to-sample distance (L2) = $3.2\,\text{cm}$, sample-to-detector distance (L3) = $1.471\,\text{cm}$. The sample powder file of $\ch{Si}$ was in laz format. A total count of 1,000,000 rays were simulated while gravity was turned off. Lastly, the third neutron diffraction pattern is a combination of experimental peaks from the above-mentioned neutron diffraction pattern (measured at SPODI) and a synthetic background that was generated as a sum of sinusoidal, logarithmic, and oscillatory components to produce a non-polynomial background exhibiting both broad and rapidly varying features.  
-Both X-ray and neutron diffraction patterns were treated identically throughout the analysis workflow. All datasets were analyzed in their original measured form without prior preprocessing, smoothing, filtering, or baseline correction.
+%To broaden the applicability of this method to other types of experiments, neutrons diffraction was selected because of the differences that distinguish it from $X$-ray diffraction. In neutron diffraction patterns peak shapes, peak broadness, background contributions are different compared to XRD diffraction patterns.   
+To asses the generality of the proposed method beyond $X$-ray diffraction, neutron diffraction data were included. Although both experiments probe the crystallographic structure of materials through diffraction, the interaction with atoms is not identical, consequently, different peak shapes, peak broadness, background contributions etc.
+By evaluating the method on distinct diffraction patterns of different materials, we aim to demonstrate its applicability on various Bragg reflections and backgrounds characteristics.
+
+
+Three silicon powder ($\ch{Si}$) neutron diffraction patterns of different characteristics were employed.
+A pure experimental ($\ch{Si}$) neutron diffraction pattern was measured at the high-resolution neutron powder diffractometer SPODI at the research neutron reactor FRM II (Garching b. München, Germany) \cite{29}.
+Chosen takeoff angle of 155$^\circ$ from the Ge(551) reflection of the focusing monochromator gave rise to a wavelength of 1.5483~$\AA$.
+Diffraction intensities were collected by a multidetector consisting of 80 vertical position-sensitive $^3$He detector tubes, covering an angular 2$\theta$ range of 160$^\circ$.
+The second pattern (\rt{think on better naming/labeling}) was generated through Monte Carlo ray-tracing simulations using McStas, to include higher instrumental noise and higher incoherent background magnitude.
+The simulated neutron diffraction pattern was generated using the Simple Monochromator Diffractometer for Powders instrument from Institut Laue-Langevin (ILL). A bunch of essential parameters before starting the neutron diffraction simulation was configured as following: $\lambda$ = 1.5482~\AA, $d$-spacing = 3.355~\AA, source-to-monochromator distance (L1) = $17\,\text{cm}$, monochromator-to-sample distance (L2) = $3.2\,\text{cm}$, sample-to-detector distance (L3) = $1.471\,\text{cm}$. The sample powder file of $\ch{Si}$ was in laz format. A total count of 1,000,000 rays were simulated while gravity was turned off. Lastly, the third neutron diffraction pattern is a combination of experimental peaks from the above-mentioned neutron diffraction pattern (measured at SPODI) and a synthetic background that was generated as a sum of sinusoidal, logarithmic, and oscillatory components to produce a non-polynomial background exhibiting both broad and rapidly varying features.  
+Both X-ray and neutron diffraction patterns were treated identically throughout the analysis workflow.
+\rt{All datasets were analyzed in their original measured form without prior preprocessing, smoothing, filtering, or baseline correction (to remove)}.
 \begin{comment}
     yttrium oxide ($\ch{Y_2O_3}$), aluminum oxide ($\ch{Al_2O_3}$), lanthanum hexaboride ($\ch{LaB_6}$) were measured ../ Anatoliy's details.
 
@@ -178,13 +244,18 @@ Both X-ray and neutron diffraction patterns were treated identically throughout 
 \subsection{The latent-space field tension method/NIFTy-based method}
 The core idea behind the latent-space field tension method is to treat the background as a correlated field, which is a quantity that varies continuously with the scattering variable (here $q$), while the Bragg peak contribution is modeled as a sharply varying field. 
 
-Inferring these fields within a variational Bayesian framework (NIFTy) implies combining two sources of information: the observed diffraction pattern $y$ (the measured data) and prior statistical properties of the background and the signal (e.g., probability distribution, background mean and standard deviation, background fluctuations, peak mean width, peak profile function, etc.). This information is fed into a forward probabilistic model that relates the measured intensity to its underlying components:  
+Inferring these fields within a variational Bayesian framework (NIFTy) implies combining two sources of information: the observed diffraction pattern $y$ (the measured data) and prior knowledge about the background and the signal.
+These model assumptions \rt{(hyperparameters)} include prior probability distribution, background mean and standard deviation, amplitude of background fluctuations, characteristic peak width, assumed peak profile, etc.
+This information is fed into a forward probabilistic model that relates the measured intensity to its underlying components:  
 \begin{equation}
     y = Rs + b + n
 \end{equation}
-where \( y \) denotes the observed diffraction intensity, \( R \) is the response instrument, \( s \) represents the Bragg-peak contribution, \( b \) is the background, and \( n \) Gaussian noise with zero mean and covariance $N$.
+where \( y \) denotes the observed diffraction intensity, \( R \) is the instrument response, \( s \) represents the Bragg-peak contribution,
+\( b \) is the background baseline,
+and \( n \) Gaussian noise with zero mean and covariance \rt{$N$ (why introduced?)}.
 
-In the present workflow, the inference of the background and Bragg peaks is performed simultaneously. The background $(b)$ is inferred from the measured intensity $y$ by combining the likelihood and the background prior $P(b)$: 
+In the present workflow, the inference of the background and Bragg peaks is performed simultaneously.
+The background $(b)$ is inferred from the measured intensity $y$ by combining the likelihood and the background prior $P(b)$: 
 
 \begin{equation}
     P(b|y) \propto P(y|b) P(b)
@@ -198,7 +269,10 @@ The estimated background from the previous step is then used as prior knowledge 
 %The latent-space field-tension method implemented in NIFTy simultaneously reconstructs the diffraction signal and the background within a probabilistic framework, thereby reducing the contribution of measurement noise while performing background estimation and subtraction.
 
 
-All prior statistical information must be in a configuration yaml file-format that contains all computational settings, model hyper-parameters, data prior knowledge are initialized. Computational settings include the number of outer inference loops (set to 10), iteration counts per loop (set to 6), the number of generated posterior samples per iteration (set to 12), the sampling mode (configured as non-linear resampling), and the minimization strategy, here, Kullback-Leibler (KL) divergence minimization (in which direction? (im not sure) is employed. Furthermore, the peak profile function is set to Gaussian in the YAML file. Additional information to be initialized are the spread of peak locations throughout the continuum of $2\theta / Q$ domain, the expected minimum and maximum peak heights, the prior on the peaks width and the uncertainty range around it.
+All prior statistical information must be in a configuration yaml file-format that contains all computational settings, model hyper-parameters, data prior knowledge are initialized.
+Computational settings include the number of outer inference loops (set to 10), iteration counts per loop (set to 6), the number of generated posterior samples per iteration (set to 12), the sampling mode (configured as non-linear resampling), and the minimization strategy, here, Kullback-Leibler (KL) divergence minimization \bt{(in which direction? (im not sure)} is employed in the spirit of~\cite{27}.
+Furthermore, the peak profile function is set to \rt{Gaussian (always?)} in the YAML file.
+Additional information to be initialized are the spread of peak locations throughout the continuum of $2\theta / Q$ domain \rt{(in which form?)}, the expected minimum and maximum peak heights, the prior on the peaks width and the uncertainty range around it \rt{(not clear what is meant by uncertainty range)}.
 
 \begin{comment}
     Pertaining to the configuration of the model hyper-parameters, the YAML file describes the background as a correlated random field, whose properties are mainly, mean and standard deviation of the background offset, background fluctuation and flexibility, as well as its log-log slope, and the uncertainty ranges around these amounts individually.
@@ -237,19 +311,28 @@ To ensure consistency between the modeled and observed doublet positions, the mo
 
 \subsection{Peak area determination and uncertainty propagation}
 
-Subsequently to reconstructing both background and Bragg reflection fields, calculating integrated peak areas was necessary to evaluate whether the reconstruction preserved the crystallographic information contained in the measured data, together while propagating the reconstructed-intensity uncertainties. These quantities were then compared to peak areas of the measured peaks. Peak areas were obtained through trapezoidal numerical integration of the corresponding peak intensities. Finally, the statistical consistency between reconstructed and measured peak areas was quantified through normalized deviations ($z$-scores), defined as the difference between the compared peak areas divided by their propagated uncertainty. 
+Subsequently to reconstructing both background and Bragg-reflection fields, calculating integrated peak areas was necessary to evaluate whether the reconstruction preserved the crystallographic information contained in the measured data, together while propagating the reconstructed-intensity uncertainties.
+These quantities were then compared to peak areas of the measured peaks.
+Peak areas were obtained through trapezoidal numerical integration of the corresponding peak intensities.
+Finally, the statistical consistency between reconstructed and measured peak areas was quantified through normalized deviations ($z$-scores), defined as the difference between the compared peak areas divided by their propagated uncertainty.
 
 
 \subsection{GSAS-II background estimation}
 
-To better position the method face to conventional crystallographic approaches, background estimation was additionally performed using GSAS-II. Each of the above-mentioned $X-$ray and neutron diffraction patterns was imported into GSAS-II, next, cosine-series and Chebyshev-polynomial were investigated to better model the background. The background shape was controlled through a single parameter (the number of coefficients), used in the analytical function; therefore, this parameter was varied between 5 and 13 to account for different levels of background complexity.
+\rt{To better position the method face to conventional crystallographic approaches, background estimation was additionally performed using GSAS-II.}
+% VK: i wouldn't call it gsas ii background estimation.
+% Basically, it's polynomial background fitting, not gsas-specific, or?
+% if it's coupled with structure refinement, it's different..
+Each of the above-mentioned $X-$ray and neutron diffraction patterns was imported into GSAS-II, next, cosine-series and Chebyshev-polynomial were investigated to better model the background. The background shape was controlled through a single parameter (the number of coefficients), used in the analytical function; therefore, this parameter was varied between 5 and 13 to account for different levels of background complexity.
 
 The resulting background signals were exported and subtracted from the measured diffraction patterns to allow a comparison between peak areas obtained after GSAS-II background subtraction and those obtained after NIFTy-based background subtraction. The purpose of this comparison was to quantify the extent to which the choice of background model influences the physical information carried by the Bragg reflections. 
 
 
 \section{Results}
 
-In this section the use of NIFTy inference scheme to jointly reconstruct correlated latent fields representing Bragg peaks and the background component is evaluated on a series of diffraction patterns. These diffraction patterns include both neutron and high-resolution $X$-ray measurements that were recorded under different experimental and simulation conditions. Section ~\ref{materials} explains in detail the powder preparation and the measurement parameters. 
+In this section, the NIFTy inference scheme to jointly reconstruct correlated latent fields representing Bragg peaks and the background component is evaluated on a series of diffraction patterns.
+These diffraction patterns include both neutron and high-resolution $X$-ray measurements that were obtained under different experimental and simulation conditions.
+Section ~\ref{materials} explains in detail the powder preparation and the measurement parameters. 
 
 Among the analyzed data, four high-resolution $X$-ray diffraction patterns measured with varying amorphous backgrounds (obtained with silicon dioxide (\ch{SiO_2})) and a mixture of salts. The remaining three are standard silicon (\ch{Si}) neutron diffraction patterns obtained via different sources: McStas simulation, SPODI measurement, and a combined experimental Bragg peaks with a simulated background component. Together, the analyzed datasets span a range of signal-to-background ratios, peak widths, and intensity levels, thereby probing different inverse-problem regimes. 
 
@@ -294,6 +377,7 @@ For both weak and strong reflections, the reconstructed peaks remain centered at
 Representative Information Field Theory reconstructions.
 (a) Synchrotron X-ray diffraction dataset.
 (b) Neutron diffraction dataset.
+\rt{Increase labels font.}
 }
 \label{fig:representative_reconstruction}
 \end{figure}
@@ -466,7 +550,7 @@ Discussion
 %i should come to the conclusion that the method removes background without significantly altering the crystallo info.
 
 
-Background subtraction inevitably introduces the risk of altering diffraction features that are subsequently used for structural analysis. At the same time, retaining the background contribution can bias diffraction intensities. 
+Background subtraction inevitably introduces the risk of altering diffraction features that are subsequently used for structural analysis and refinement. At the same time, retaining the background contribution can bias diffraction intensities. 
 
 Consequently, the practical usefulness of background reconstruction methods depends not only on their ability to reproduce the observed baseline, but also on their ability to preserve the crystallographic information carried by the Bragg reflections, accommodate diverse background morphologies without imposing overly restrictive assumptions, provide reproducible results, and ideally quantify the uncertainty associated with the inferred background and peak components.
 

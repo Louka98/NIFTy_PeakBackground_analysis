@@ -13,8 +13,23 @@ ABSTRACT = {A review. Diffraction methods are a powerful tool to investigate the
 DOI = {10.3390/w2030333}
 }
 
-@misc{2,
-      title={End-to-End Crystal Structure Prediction from Powder X-Ray Diffraction}, 
+@book{2,
+  author    = {Peter Y. Zavalij and Vitalij K. Pecharsky},
+  title     = {Fundamentals of Powder Diffraction and Structural Characterization of Materials},
+  edition   = {3},
+  year      = {2025},
+  publisher = {Springer Nature Switzerland},
+  address   = {Cham},
+  doi       = {10.1007/978-3-031-91504-8},
+  isbn      = {978-3-031-91504-8}
+}
+
+
+
+
+
+%@misc{2,
+     title={End-to-End Crystal Structure Prediction from Powder X-Ray Diffraction}, 
       author={Qingsi Lai and Fanjie Xu and Lin Yao and Zhifeng Gao and Siyuan Liu and Hongshuai Wang and Shuqi Lu and Di He and Liwei Wang and Cheng Wang and Guolin Ke},
       year={2025},
       eprint={2401.03862},
@@ -23,8 +38,42 @@ DOI = {10.3390/w2030333}
       url={https://arxiv.org/abs/2401.03862}, 
 }
 
+
+
+
 @article{3,
-author = {Riesel, Eric A. and Mackey, Tsach and Nilforoshan, Hamed and Xu, Minkai and Badding, Catherine K. and Altman, Alison B. and Leskovec, Jure and Freedman, Danna E.},
+author = "Casati, Nicola and Boldyreva, Elena",
+title = "{Powder diffraction data beyond the pattern: a practical review}",
+journal = "Journal of Applied Crystallography",
+year = "2025",
+volume = "58",
+number = "4",
+pages = "1085--1105",
+month = "Aug",
+doi = {10.1107/S1600576725004728},
+url = {https://doi.org/10.1107/S1600576725004728},
+abstract = {We share personal experience in the fields of materials science and high-pressure research, discussing which parameters, in addition to positions of peak maxima and intensities, may be important to control and to document in order to make deposited powder diffraction data reusable, reproducible and replicable. We discuss, in particular, which data can be considered as `raw' and some challenges of revisiting deposited powder diffraction data. We consider procedures such as identifying (`fingerprinting') a known phase in a sample, solving a bulk crystal structure from powder data, and analyzing the size of coherently scattering domains, lattice strain, the type of defects or preferred orientation of crystallites. The specific case of characterizing a multi-phase multi-grain sample following {\it in situ} structural changes during mechanical treatment in a mill or on hydrostatic compression is also examined. We give examples of when revisiting old data adds a new knowledge and comment on the challenges of using deposited data for machine learning.},
+keywords = {powder diffraction, FAIR data, raw data, 2D to 1D conversion, metadata, particle statistics, images, materials, minerals, high-pressure data, in situ mechanochemical studies},
+}
+
+
+
+
+
+@article{4,
+  author    = {Pu Guo and Xu Zheng and JiChao Jiang and Jian Wei and Xingmin Zhang},
+  title     = {Polar coordinate-based background removal algorithm for 2D X-ray diffraction data},
+  journal   = {Review of Scientific Instruments},
+  volume    = {95},
+  number    = {12},
+  pages     = {125109},
+  year      = {2024},
+  month     = dec,
+  doi       = {10.1063/5.0240440},
+  publisher = {AIP Publishing}
+}
+
+%@article{3, author = {Riesel, Eric A. and Mackey, Tsach and Nilforoshan, Hamed and Xu, Minkai and Badding, Catherine K. and Altman, Alison B. and Leskovec, Jure and Freedman, Danna E.},
 title = {Crystal Structure Determination from Powder Diffraction Patterns with Generative Machine Learning},
 journal = {Journal of the American Chemical Society},
 volume = {146},
@@ -51,15 +100,10 @@ eprint = {
 
 }
 
-@misc{4,
-      title={Impact of gas background on XFEL single-particle imaging}, 
-      author={Tong You and Johan Bielecki and Filipe R. N. C. Maia},
-      year={2024},
-      eprint={2411.16259},
-      archivePrefix={arXiv},
-      primaryClass={q-bio.BM},
-      url={https://arxiv.org/abs/2411.16259}, 
-}
+
+
+
+
 @ARTICLE{5,
        author = { {Luger}, Rodrigo and {Bedell}, Megan and {Foreman-Mackey}, Daniel and {Crossfield}, Ian J.~M. and {Zhao}, Lily L. and {Hogg}, David W.},
         title = "{Mapping stellar surfaces III: An Efficient, Scalable, and Open-Source Doppler Imaging Model}",
@@ -279,21 +323,21 @@ abstract = {The newly developed {\it GSAS-II} software is a general purpose pack
 keywords = {data analysis, structure analysis, Python, powder diffraction, charge flipping, powder indexing, image processing, computer programs},
 }
 
-
 @article{22,
-author = "Malagutti, Marcelo Augusto and Mukherjee, Binayak and Nautiyal, Himanshu and Bette, Sebastian and Ataollahi, Narges and Dinnebier, Robert and Scardi, Paolo",
-title = "{Thermal diffuse scattering analysis of Ag${\sb 2}$O binary system via X-ray powder diffraction}",
+author = "McCusker, L. B. and Von Dreele, R. B. and Cox, D. E. and Lou{\"{e}}r, D. and Scardi, P.",
+title = "{Rietveld refinement guidelines}",
 journal = "Journal of Applied Crystallography",
-year = "2025",
-volume = "58",
+year = "1999",
+volume = "32",
 number = "1",
-pages = "18--30",
+pages = "36--50",
 month = "Feb",
-doi = {10.1107/S1600576724010756},
-url = {https://doi.org/10.1107/S1600576724010756},
-abstract = {Diffuse scattering is a component of the powder pattern bearing information on the local atomic structure and disorder of crystalline materials. It is visible in the X-ray diffraction patterns of binary structures like Ag${\sb 2}$O, which has a large mean squared displacement for its constituent elements. Pair distribution function (PDF) analysis is widely employed to extract this local structural information, embedded in the widths of PDF peaks. However, obtaining the PDF from experimental data requires a Fourier transform, which introduces aberrations in the transformed data due to instrument resolution, complicating the distinction between its static and dynamic components. In this work, the analysis of thermal diffuse scattering is performed directly on the X-ray powder pattern, using the traditional Rietveld method integrated with a correlated displacement model for atomic pairs. The Ag${\sb 2}$O case study data were collected using synchrotron radiation at room temperature, supplemented by laboratory experiments up to 200{$^\circ$}C. An Einstein model was used to obtain the harmonic and anharmonic force constants of the system. The force constants were also obtained via density functional theory and {\it ab initio} molecular dynamics simulations and showed similar values to the experiments. The analysis reveals the complex dynamic structure of Ag${\sb 2}$O, characterized by high anisotropy in phonon dispersion relations and the presence of soft phonon modes, which explain the significant displacement parameters observed. The proposed approach can be easily employed for other binary or more complex systems to understand the dynamics of local forces through X-ray diffraction analysis.},
-keywords = {thermal diffuse scattering, X-ray powder diffraction, density functional theory, <it>ab initio</it> molecular dynamics, silver oxide, binary systems, pair distribution functions},
+doi = {10.1107/S0021889898009856},
+url = {https://doi.org/10.1107/S0021889898009856},
+abstract = {A set of general guidelines for structure refinement using the Rietveld (whole-profile) method has been formulated by the International Union of Crystallography Commission on Powder Diffraction. The practical rather than the theoretical aspects of each step in a typical Rietveld refinement are discussed with a view to guiding newcomers in the field. The focus is on X-ray powder diffraction data collected on a laboratory instrument, but features specific to data from neutron (both constant-wavelength and time-of-flight) and synchrotron radiation sources are also addressed. The topics covered include (i) data collection, (ii) background contribution, (iii) peak-shape function, (iv) refinement of profile parameters, (v) Fourier analysis with powder diffraction data, (vi) refinement of structural parameters, (vii) use of geometric restraints, (viii) calculation of e.s.d.'s, (ix) interpretation of {\it R} values and (x) some common problems and possible solutions.},
 }
+
+
 
 @article{23,
 author = "Altomare, Angela and Burla, Maria Cristina and Camalli, Mercedes and Carrozzini, Benedetta and Cascarano, Giovanni Luca and Giacovazzo, Carmelo and Guagliardi, Antonietta and Moliterni, Anna Grazia Giuseppina and Polidori, Giampiero and Rizzi, Rosanna",
@@ -358,11 +402,42 @@ abstract = {{\it EXPO} is the integration of two programs, {\it EXTRA} and {\it 
 
 
 @misc{27,
-      title={Latent-space Field Tension for Astrophysical Component Detection An application to X-ray imaging}, 
-      author={Matteo Guardiani and Vincent Eberle and Margret Westerkamp and Julian Rüstig and Philipp Frank and Torsten Enßlin},
-      year={2025},
-      eprint={2506.20758},
-      archivePrefix={arXiv},
-      primaryClass={astro-ph.IM},
-      url={https://arxiv.org/abs/2506.20758}, 
+   author = {Guardiani, Matteo and Eberle, Vincent and Westerkamp, Margret and Rüstig, Julian and Frank, Philipp and Enßlin, Torsten},
+   title = {Latent-space field tension for astrophysical component detection},
+   journal = {Astronomy & Astrophysics},
+   volume = {703},
+   ISSN = {0004-6361
+1432-0746},
+   DOI = {10.1051/0004-6361/202556103},
+   year = {2025},
+   type = {Journal Article}
 }
+
+@article{28,
+    author = {Guo, Pu and Zheng, Xu and Jiang, JiChao and Yin, ShuaiShuai and Zhang, Chenggong and Yang, Bin and Cui, Yitao and Yang, Tong and Gu, Yueliang and Li, Xiaolong and Zhang, Xingmin},
+    title = {Polar coordinate-based background removal algorithm for 2D x-ray scattering data},
+    journal = {Review of Scientific Instruments},
+    volume = {95},
+    number = {12},
+    pages = {125109},
+    year = {2024},
+    month = {12},
+    abstract = {During the data collection of x-ray diffraction experiments with various detectors, background signals are often unavoidable along with the sample signal. Addressing the background during post-data analysis is not a straightforward task. In this work, we introduced an algorithm specifically designed to handle centrally symmetric two-dimensional x-ray diffraction data and processed the data using the Python programming language. The two-dimensional data are first transformed from Cartesian coordinates to polar coordinates. Second, utilizing existing background processing algorithms, one-dimensional background curves are identified for each azimuth angle. These background data are then merged to generate two-dimensional background data. Finally, by subtracting the background from the original data, we obtain the clear diffraction signal. The algorithm can effectively remove the background from x-ray diffraction data and exhibits the ability to handle backgrounds with high intensity and irregular shapes, and the discernibility of the weak signal is significantly enhanced. Moreover, researchers have the flexibility to choose whether to preserve or eliminate the signals from additional amorphous components based on their needs. This algorithm will provide researchers with the possibility for further data analysis.},
+    issn = {0034-6748},
+    doi = {10.1063/5.0236066},
+    url = {https://doi.org/10.1063/5.0236066},
+    eprint = {https://pubs.aip.org/aip/rsi/article-pdf/doi/10.1063/5.0236066/20309496/125109_1_5.0236066.pdf},
+}
+
+@article{29,
+   author = {Hoelzel, M. and Senyshyn, A. and Juenke, N. and Boysen, H. and Schmahl, W. and Fuess, H.},
+   title = {High-resolution neutron powder diffractometer SPODI at research reactor FRM II},
+   journal = {Nuclear Instruments and Methods in Physics Research Section A: Accelerators, Spectrometers, Detectors and Associated Equipment},
+   volume = {667},
+   pages = {32–37},
+   ISSN = {01689002},
+   DOI = {10.1016/j.nima.2011.11.070},
+   year = {2012},
+   type = {Journal Article}
+}
+
