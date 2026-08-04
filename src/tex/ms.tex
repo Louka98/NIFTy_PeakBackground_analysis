@@ -226,7 +226,7 @@ Diffraction intensities were collected by a multidetector consisting of 80 verti
 The second pattern (\rt{think on better naming/labeling}) was generated through Monte Carlo ray-tracing simulations using McStas, to include higher instrumental noise and higher incoherent background magnitude.
 The simulated neutron diffraction pattern was generated using the Simple Monochromator Diffractometer for Powders instrument from Institut Laue-Langevin (ILL). A bunch of essential parameters before starting the neutron diffraction simulation was configured as following: $\lambda$ = 1.5482~\AA, $d$-spacing = 3.355~\AA, source-to-monochromator distance (L1) = $17\,\text{cm}$, monochromator-to-sample distance (L2) = $3.2\,\text{cm}$, sample-to-detector distance (L3) = $1.471\,\text{cm}$. The sample powder file of $\ch{Si}$ was in laz format. A total count of 1,000,000 rays were simulated while gravity was turned off. Lastly, the third neutron diffraction pattern is a combination of experimental peaks from the above-mentioned neutron diffraction pattern (measured at SPODI) and a synthetic background that was generated as a sum of sinusoidal, logarithmic, and oscillatory components to produce a non-polynomial background exhibiting both broad and rapidly varying features.  
 Both X-ray and neutron diffraction patterns were treated identically throughout the analysis workflow.
-\rt{All datasets were analyzed in their original measured form without prior preprocessing, smoothing, filtering, or baseline correction (to remove)}.
+All datasets were analyzed without prior preprocessing, smoothing, filtering, or baseline correction.
 \begin{comment}
     yttrium oxide ($\ch{Y_2O_3}$), aluminum oxide ($\ch{Al_2O_3}$), lanthanum hexaboride ($\ch{LaB_6}$) were measured ../ Anatoliy's details.
 
@@ -362,7 +362,7 @@ For both weak and strong reflections, the reconstructed peaks remain centered at
 
 
 \begin{figure}
-\script{neutron_synchrotron.py}
+\script{main.py}
 \centering
 
 \textbf{(a)}\\[-1mm]
@@ -383,7 +383,7 @@ Representative Information Field Theory reconstructions.
 \end{figure}
 
 \begin{figure*}
-\script{neutron_synchrotron.py}
+\script{main.py}
 \centering
 
 \textbf{(a)}\\[-0.3mm]
@@ -446,7 +446,8 @@ $3.3$ & $0.123 \pm 0.026$ & $0.172 \pm 0.008$ & $0.049 \pm 0.027$ & $1.79$\\
 
 \begin{table}[!t]
 \centering
-\caption{Peak-area validation statistics for the representative neutron dataset.}
+\caption{Peak-area validation statistics for the representative neutron dataset (Si) shown in Fig.~\ref{fig:representative_reconstruction}b.
+\rt{Isn't it better to normalize on total area?}}
 \label{tab:neutron_validation}
 \small
 
