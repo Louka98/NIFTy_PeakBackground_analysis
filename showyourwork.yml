@@ -42,7 +42,7 @@ datasets:
 
 # Custom file dependencies
 dependencies:
-  src/scripts/neutron_synchrotron.py:
+  src/scripts/main.py:
     - src/data/synchrotron_results.zip
     - src/data/neutron_results.zip
 
