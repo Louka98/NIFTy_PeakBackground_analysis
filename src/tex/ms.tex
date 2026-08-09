@@ -418,6 +418,8 @@ A similar pattern was observed for the neutron diffraction dataset summarized in
 
 
 \begin{table}[!t]
+\variable{figures/synchrotron/1090_peak_areas.tex}
+
 \centering
 \caption{Peak-area validation statistics for the representative synchrotron dataset.}
 \label{tab:xray_validation}
@@ -441,7 +443,10 @@ $3.3$ & $0.123 \pm 0.026$ & $0.172 \pm 0.008$ & $0.049 \pm 0.027$ & $1.79$\\
  $8.0$ & $0.078 \pm 0.028$ & $0.086 \pm 0.011$ & $0.01 \pm 0.03$ & $0.26$\\
  $8.6$ & $0.37 \pm 0.03$ & $0.431 \pm 0.019$ & $0.06 \pm 0.04$ & $1.53$\\
 \bottomrule
+
 \end{tabular}
+
+
 \end{table}
 
 \begin{table}[!t]
@@ -452,6 +457,7 @@ $3.3$ & $0.123 \pm 0.026$ & $0.172 \pm 0.008$ & $0.049 \pm 0.027$ & $1.79$\\
 \small
 
 \begin{tabular}{lllll}
+\variable{figures/neutron/sa_peak_areas.tex}
 \toprule
  $q (\AA^{-1})$ & $A_{\mathrm{meas}} \pm \sigma$ & $A_{\mathrm{rec}} \pm \sigma$ & $\Delta \pm \sigma$ & $z$ \\
 \midrule
@@ -503,6 +509,7 @@ For the dataset (g), both recovered backgrounds have a nearly constant level acr
 
 
 \begin{table*}[]
+\variable{figures/gsas_neutron_synchrotron/peak_area_nifty_vs_gsasii_table.tex}
 
 \begin{tabular}{lllllll}
 \toprule
@@ -530,7 +537,7 @@ ms & $4$ & $4.64$ & $30.6 \pm 2.6$ & $46.5 \pm 2.6$ & $15.9$ & $51.8$ \\
     \label{tab:placeholder}
 \end{table*}
 \begin{figure*}[t!]
-\script{NIFTy_GSASII.py}
+\script{NIFTy_GSASII_main.py}
 \centering
 \includegraphics{figures/gsas_neutron_synchrotron/nifty_gsas_background_comparison.pdf}
 \caption{A qualitative comparison of the background when estimated with NIFTy and with GSAS-II for the $X$-ray synchrotron datasets, subplots (a) until (d) and for the neutron datasets (e), (f) and (g)}
