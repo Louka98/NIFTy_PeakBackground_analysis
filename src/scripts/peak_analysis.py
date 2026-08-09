@@ -110,6 +110,7 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, synchrotron
             y_fit_m = voigt(x_m, *popt_m) 
             y_fit_f = voigt(x_f, *popt_f)
             #Applies the trapezoidal function 
+            #it takes y (from which subtracts the baseline value (popt[-1]) and x values of the same window to calculate the area under the curve
             A_m = np.trapz(y_fit_m - popt_m[-1], x_m) # calculates measured peak area; - popt_m[-1] removes any background residuals if any
             A_f = np.trapz(y_fit_f - popt_f[-1], x_f)  # calculates fitted peak area; - popt_f[-1] removes any background residuals if any
 

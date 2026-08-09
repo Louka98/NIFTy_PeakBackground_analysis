@@ -1,6 +1,6 @@
 import numpy as np
 import plotly.graph_objects as go
-
+from plotly.subplots import make_subplots
 
 def style_figure(fig):
     fig.update_layout(
@@ -116,5 +116,124 @@ def make_plot(label, q, measured, denoised, uncertainty, background, output_fold
     output_name = output_folder / f"{label}_final.pdf" # saves to output folder. TB uploaded to Overleaf after Building. 
     fig.write_image(output_name)
     fig.show() 
+
+    return fig
+
+
+
+def make_background_comparison_figure(datasets, output_folder):
+    measured_color = "black"
+    nifty_color = "#E64B35"
+    gsas_color = "#00A087"
+    nifty_uncertainty_color = "rgba(230,75,53,0.20)"
+
+    fig = make_subplots(
+    rows=4,
+    cols=2,
+    specs=[
+        [{}, {}],
+        [{}, {}],
+        [{}, {}],
+        [{"colspan": 2}, None],
+    ],
+    subplot_titles=["(a)", "(b)", "(c)", "(d)", "(e)", "(f)", "(g)"],
+    horizontal_spacing=0.08,
+    vertical_spacing=0.11,
+)
+
+    positions = [(1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 2), (4, 1)]
+
+    for i, (d, (r, c)) in enumerate(zip(datasets, positions)):
+        showlegend = i == 0
+
+        x = d["x"]
+        y = d["measured"]
+        bn = d["nifty_background"]
+        bu = d["nifty_uncertainty"]
+        bg = d["gsas_background"]
+
+        fig.add_trace(
+            go.Scatter(
+                x=x,
+                y=y,
+                name="Measured",
+                mode="lines",
+                line=dict(color=measured_color, width=1),
+                showlegend=showlegend,
+            ),
+            row=r,
+            col=c,
+        )
+
+        fig.add_trace(
+            go.Scatter(
+                x=np.concatenate([x, x[::-1]]),
+                y=np.concatenate([
+                    bn + bu,
+                    (bn - bu)[::-1],
+                ]),
+                fill="toself",
+                fillcolor=nifty_uncertainty_color,
+                line=dict(color="rgba(255,255,255,0)"),
+                hoverinfo="skip",
+                name="NIFTy posterior uncertainty",
+                showlegend=showlegend,
+            ),
+            row=r,
+            col=c,
+        )
+
+        fig.add_trace(
+            go.Scatter(
+                x=x,
+                y=bn,
+                name="NIFTy",
+                mode="lines",
+                line=dict(color=nifty_color, width=2),
+                showlegend=showlegend,
+            ),
+            row=r,
+            col=c,
+        )
+
+        fig.add_trace(
+            go.Scatter(
+                x=x,
+                y=bg,
+                name="GSAS-II",
+                mode="lines",
+                line=dict(color=gsas_color, width=2),
+                showlegend=showlegend,
+            ),
+            row=r,
+            col=c,
+        )
+    
+        
+    fig.update_layout(
+    width=800,
+    height=900,
+    font=dict(family="Times New Roman", size=14),
+    margin=dict(l=90, r=300, t=60, b=90),
+    legend=dict(
+        font=dict(size=14),
+        x=1.02,
+        y=0.68,
+        xanchor="left",
+        yanchor="top",
+        bgcolor="rgba(255,255,255,0.8)"
+    )
+)
+
+    fig.update_xaxes(title_text=None, tickfont=dict(size=14))
+    fig.update_yaxes(title_text=None, tickfont=dict(size=14))
+
+    fig.update_yaxes(title_text="Intensity (a.u.)", row=2, col=1, title_font=dict(size=18), tickfont=dict(size=14), showgrid=True, zeroline=False)
+
+    fig.update_xaxes(title_text="q (Å⁻¹)", row=4, col=1, title_font=dict(size=18), tickfont=dict(size=14), showgrid=True, zeroline=False)
+
+
+    output_path = output_folder / "nifty_gsas_background_comparison.pdf"
+    fig.write_image(output_path)
 
     return fig

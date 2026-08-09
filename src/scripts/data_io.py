@@ -1,18 +1,6 @@
-import os
-import math
+
 import zipfile
-from decimal import Decimal, ROUND_HALF_UP
-import matplotlib
-#matplotlib.use("MacOSX")
-
 import numpy as np
-import pandas as pd
-import plotly.graph_objects as go
-from matplotlib import pyplot as plt
-from scipy.optimize import curve_fit
-from scipy.signal import find_peaks
-from scipy.special import voigt_profile
-
 import paths
 
 
@@ -47,6 +35,9 @@ def get_y(array):
     return array[:, 1].astype(float)   #considers the 2nd column as the intensities
 
 
+def read_gsas_background(filename, data_folder, gsas_folder):
+    return np.loadtxt(data_folder / gsas_folder / filename, skiprows=1)[:, -1]
+
 def get_synchrotron_measured_uncertainty(measured_array):
 
     measured_array = np.asarray(measured_array)
@@ -59,31 +50,6 @@ def get_synchrotron_measured_uncertainty(measured_array):
     return measured_array[:, 2].astype(float)   #uncertainty is expected to be in the 2nd column (after 0 and 1 columns) 
 
 
-def get_peak_indices(q, y, data_kind): #we search for peak indices in both neutron and xrds to be able to calculate the areas of these peak regions
-    q = np.asarray(q, dtype=float) # makes sure dtype is float
-    y = np.asarray(y, dtype=float)
-
-    if data_kind == "synchrotron":
-        peaks, properties = find_peaks(
-            y,
-            prominence=0.01 * np.max(y),
-            distance=10
-        )  #expects peaks to appear with minimum a distance of 10 between each other and with a prominence of 1% of the maximum intensity value in the diffraction pattern
-
-        peaks = peaks[(q[peaks] >= 1.9) & (q[peaks] <= 8.6)]  #we select the scattering vector range of interest in AA
-        return peaks
-
-    elif data_kind == "neutron":
-        peaks, properties = find_peaks(
-            y,
-            prominence=0.05 * np.max(y),
-            distance=10
-        )
-
-        return peaks
-
-    else:   #accepts either neutron or synchrotron data but can be adjusted
-        raise ValueError(f"Unknown data_kind: {data_kind}")
 
 
 def load_case_data(case, data_folder_name, data_kind): #read all files stored in Zenodo from the unzipped folder above
@@ -119,6 +85,47 @@ def load_case_data(case, data_folder_name, data_kind): #read all files stored in
     }
 
 
+def load_comparison_case(case, folder):
+    x_array = read_array(folder, case["x_file"])
+    measured_array = read_array(folder, case["measured_file"])
+    nifty_background_array = read_array(folder, case["nifty_background_file"])
+    nifty_uncertainty_array = read_array(folder, case["nifty_uncertainty_file"])
+    nifty_peak_array = read_array(folder, case["nifty_peak_file"])
+
+
+    x = get_x(x_array)
+    measured = get_y(measured_array)
+    nifty_background = get_y(nifty_background_array)
+    nifty_uncertainty = get_y(nifty_uncertainty_array)
+    gsas_background = np.asarray(case["gsas_background"], dtype=float)
+    nifty_peak_field = get_y(nifty_peak_array)
+
+    if not (
+        len(x)
+        == len(measured)
+        == len(nifty_background)
+        == len(nifty_uncertainty)
+        == len(gsas_background)
+    ):
+        raise ValueError(
+            f"Length mismatch for {case['label']}: "
+            f"x={len(x)}, measured={len(measured)}, "
+            f"NIFTy background={len(nifty_background)}, "
+            f"NIFTy uncertainty={len(nifty_uncertainty)}, "
+            f"GSAS-II background={len(gsas_background)}"
+        )
+
+    return dict(
+        label=case["label"],
+        kind=case["kind"],
+        x=x,
+        measured=measured,
+        nifty_background=nifty_background,
+        nifty_uncertainty=nifty_uncertainty,
+        gsas_background=gsas_background,
+        peaks_to_show=case["peaks_to_show"],
+        nifty_peak_field=nifty_peak_field
+    )
 
     
     

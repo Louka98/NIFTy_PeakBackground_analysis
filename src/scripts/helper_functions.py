@@ -2,7 +2,36 @@ import math
 from decimal import Decimal, ROUND_HALF_UP
 import numpy as np
 from scipy.special import voigt_profile
+from scipy.signal import find_peaks
 
+
+ 
+ 
+def get_peak_indices(q, y, data_kind): #we search for peak indices in both neutron and xrds to be able to calculate the areas of these peak regions
+    q = np.asarray(q, dtype=float) # makes sure dtype is float
+    y = np.asarray(y, dtype=float)
+
+    if data_kind == "synchrotron":
+        peaks, properties = find_peaks(
+            y,
+            prominence=0.01 * np.max(y),
+            distance=10
+        )  #expects peaks to appear with minimum a distance of 10 between each other and with a prominence of 1% of the maximum intensity value in the diffraction pattern
+
+        peaks = peaks[(q[peaks] >= 1.9) & (q[peaks] <= 8.6)]  #we select the scattering vector range of interest in AA
+        return peaks
+
+    elif data_kind == "neutron":
+        peaks, properties = find_peaks(
+            y,
+            prominence=0.05 * np.max(y),
+            distance=10
+        )
+
+        return peaks
+
+    else:   #accepts either neutron or synchrotron data but can be adjusted
+        raise ValueError(f"Unknown data_kind: {data_kind}")
  
  
 def voigt(x, A, x0, sigma, gamma, c):
