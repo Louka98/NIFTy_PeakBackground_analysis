@@ -123,7 +123,7 @@ for case in synchrotron_cases:
     dpi=600  
       )
     
-    df_pub.to_csv(synchrotron_output_folder / f"{case['label']}_peak_areas.csv", index=False) #save the numerical results of the peak analysis in a csv file
+    df_pub.to_latex(synchrotron_output_folder / f"{case['label']}_peak_areas.tex", index=False) #save the numerical results of the peak analysis in a csv file
     plt.close(peak_fig)
     synchrotron_analysis[case["label"]] = { #saves in a dict the dataframe with numerical results and figure with subplots for each case/diffraction pattern
         "table": df_pub,
@@ -190,7 +190,7 @@ for case in neutron_cases:
 
     peak_figure.savefig(neutron_output_folder / f"{case['label']}_peak_validation.pdf", bbox_inches="tight", dpi=600)
 
-    area_table.to_csv( neutron_output_folder / f"{case['label']}_peak_areas.csv", index=False)
+    area_table.to_latex(neutron_output_folder / f"{case['label']}_peak_areas.tex", index=False)
 
     neutron_figures[case["label"]] = full_figure
     neutron_tables[case["label"]] = area_table
