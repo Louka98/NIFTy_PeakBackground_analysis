@@ -46,7 +46,7 @@ dependencies:
     - src/data/synchrotron_results.zip
     - src/data/neutron_results.zip
 
-  src/scripts/NIFTy_GSASII.py:
+  src/scripts/NIFTy_GSASII_main.py:
     - src/data/synchrotron_results.zip
     - src/data/neutron_results.zip
     - src/data/gsas_neutron_synchrotron.zip
