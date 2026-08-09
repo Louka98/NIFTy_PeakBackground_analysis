@@ -135,42 +135,42 @@ for case in synchrotron_cases:
 
 
 #extract info from a y2o3 neutron diffraction pattern file:
-y2o3_meas = np.loadtxt(Path(neutron_data_folder) / "y2o3_measured.txt", comments="#")
-y2o3_infer = np.load(Path(neutron_data_folder) / "y2o3_inference.npz")
+#y2o3_meas = np.loadtxt(Path(neutron_data_folder) / "y2o3_measured.txt", comments="#")
+#y2o3_infer = np.load(Path(neutron_data_folder) / "y2o3_inference.npz")
 
 
-neutron_cases = [
-    {
-        "label": "y2o3",
-        "q_file": y2o3_infer["data_x"] ,
-        "measured_file": y2o3_infer["data_y"],
-        "measured_uncertainty_file": y2o3_meas[:,2],
-        "denoised_file": y2o3_infer["posterior_mean_rate"],
-        "fitted_uncertainty_file": y2o3_infer["posterior_std_rate"],
-        "background_file": y2o3_infer["bkg_mean"],
-        "peaks_to_show": [3, 4],
-    },
-    {
-        "label": "sa",
-        "q_file": "qsa.dat",
-        "measured_file": "i_sa.dat",
-        "measured_uncertainty_file": "silicon_uncer.dat",
-        "denoised_file": "p_sa.dat",
-        "fitted_uncertainty_file": "pu_sa.dat",
-        "background_file": "b_sa.dat",
-        "peaks_to_show": [1, 11],
-    },
-    {
-        "label": "s",
-        "q_file": "qs.dat",
-        "measured_file": "i_s.dat",
-        "measured_uncertainty_file": "silicon_uncer.dat",
-        "denoised_file": "p_s.dat",
-        "fitted_uncertainty_file": "pu_s.dat",
-        "background_file": "b_s.dat",
-        "peaks_to_show": [2, 5],
-    },
-]
+# neutron_cases = [
+#     {
+#         "label": "y2o3",
+#         "q_file": y2o3_infer["data_x"] ,
+#         "measured_file": y2o3_infer["data_y"],
+#         "measured_uncertainty_file": y2o3_meas[:,2],
+#         "denoised_file": y2o3_infer["posterior_mean_rate"],
+#         "fitted_uncertainty_file": y2o3_infer["posterior_std_rate"],
+#         "background_file": y2o3_infer["bkg_mean"],
+#         "peaks_to_show": [3, 4],
+#     },
+#     {
+#         "label": "sa",
+#         "q_file": "qsa.dat",
+#         "measured_file": "i_sa.dat",
+#         "measured_uncertainty_file": "silicon_uncer.dat",
+#         "denoised_file": "p_sa.dat",
+#         "fitted_uncertainty_file": "pu_sa.dat",
+#         "background_file": "b_sa.dat",
+#         "peaks_to_show": [1, 11],
+#     },
+#     {
+#         "label": "s",
+#         "q_file": "qs.dat",
+#         "measured_file": "i_s.dat",
+#         "measured_uncertainty_file": "silicon_uncer.dat",
+#         "denoised_file": "p_s.dat",
+#         "fitted_uncertainty_file": "pu_s.dat",
+#         "background_file": "b_s.dat",
+#         "peaks_to_show": [2, 5],
+#     },
+# ]
 
 
 
