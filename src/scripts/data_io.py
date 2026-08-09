@@ -2,8 +2,7 @@
 import zipfile
 import numpy as np
 import paths
-
-
+from pathlib import Path
 ####---- Reading data ----####
 
 def unzipp_synchrotron(synchrotron_zip, data_folder):
@@ -37,7 +36,10 @@ def get_y(array):
 
 
 def read_gsas_background(filename, data_folder, gsas_folder):
-    return np.loadtxt(data_folder / gsas_folder / filename, skiprows=1)[:, -1]
+  
+    #matches = list(data_folder.rglob("bckg1090.txt")) to look for any path
+
+    return np.loadtxt(data_folder / gsas_folder / gsas_folder / filename, skiprows=1)[:, -1]
 
 def get_synchrotron_measured_uncertainty(measured_array):
 

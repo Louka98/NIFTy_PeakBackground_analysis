@@ -53,7 +53,7 @@ d8020 = read_gsas_background("bckg8020.txt", data_folder, gsas_folder)   #synchr
 ds = read_gsas_background("silicon.txt", data_folder, gsas_folder) #neutron experimental peaks with simulated background 
 dsa = read_gsas_background("silicon_anatoliy.txt", data_folder, gsas_folder) #gsas background for silicon experimental 
 #dms = read_gsas_background("silicon_mcstas.txt", data_folder, gsas_folder) #tb replaced
-dy2o3 = read_gsas_background("y2o3.txt", data_folder, gsas_folder) #gsas background for neutron y2o3 experimental 
+dy2o3 = read_gsas_background("y2o3_gsas.txt", data_folder, gsas_folder) #gsas background for neutron y2o3 experimental 
 
 
 
@@ -136,7 +136,7 @@ neutron_cases = [
         measured_file="i_y2o3.dat",
         nifty_background_file="b_y2o3.dat",
         nifty_uncertainty_file="pu_y2o3.dat",
-        gsas_background=dms,
+        gsas_background=dy2o3,
         peaks_to_show=[3, 4],
         kind="neutron",
         nifty_peak_file="p_y2o3.dat"
