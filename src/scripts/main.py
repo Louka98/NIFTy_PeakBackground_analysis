@@ -3,6 +3,7 @@ import paths
 from data_io import *
 from plots import *
 from peak_analysis import *
+from pathlib import Path
 ####-------##### DATA paths etc ####------#####
 
 data_folder = paths.data
@@ -108,7 +109,7 @@ synchrotron_analysis = {}
 
 #Synchrotron analysis starts..
 for case in synchrotron_cases:
-    data = load_case_data( case=case, data_folder_name=synchrotron_data_folder, data_kind="synchrotron") #extracts data from each case
+    data = load_case_data(case=case, data_folder_name=synchrotron_data_folder, data_kind="synchrotron") #extracts data from each case
     #plot measured, posterior mean and uncertainty + background mean.
     fig = make_plot(label=case["label"], q=data["q"], measured=data["measured"], denoised=data["denoised"], uncertainty=data["fitted_uncertainty"], background=data["background"], output_folder=synchrotron_output_folder)
     
@@ -133,16 +134,20 @@ for case in synchrotron_cases:
 #Neutron analysis ends.. 
 
 
+#extract info from a y2o3 neutron diffraction pattern file:
+y2o3_meas = np.loadtxt(Path(neutron_data_folder) / "y2o3_measured.txt", comments="#")
+y2o3_infer = np.load(Path(neutron_data_folder) / "y2o3_inference.npz")
+
 
 neutron_cases = [
     {
-        "label": "ms",
-        "q_file": "qms.dat",
-        "measured_file": "i_ms.dat",
-        "measured_uncertainty_file": "silicon_mcstas_uncer.dat",
-        "denoised_file": "p_ms.dat",
-        "fitted_uncertainty_file": "pu_ms.dat",
-        "background_file": "b_ms.dat",
+        "label": "y2o3",
+        "q_file": y2o3_infer["data_x"] ,
+        "measured_file": y2o3_infer["data_y"],
+        "measured_uncertainty_file": y2o3_meas[:,2],
+        "denoised_file": y2o3_infer["posterior_mean_rate"],
+        "fitted_uncertainty_file": y2o3_infer["posterior_std_rate"],
+        "background_file": y2o3_infer["bkg_mean"],
         "peaks_to_show": [3, 4],
     },
     {

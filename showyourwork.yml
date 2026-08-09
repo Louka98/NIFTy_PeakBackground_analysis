@@ -32,11 +32,11 @@ datasets:
       contents:
         synchrotron_results.zip: src/data/synchrotron_results.zip
 
-   10.5072/zenodo.505560:
+   10.5072/zenodo.584740:
       contents:
         neutron_results.zip: src/data/neutron_results.zip
 
-   10.5072/zenodo.519011:
+   10.5072/zenodo.584742:
       contents:
         gsas_neutron_synchrotron.zip: src/data/gsas_neutron_synchrotron.zip
 

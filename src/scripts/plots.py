@@ -1,6 +1,8 @@
 import numpy as np
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
+from matplotlib import pyplot as plt
+
 
 def style_figure(fig):
     fig.update_layout(
@@ -115,7 +117,7 @@ def make_plot(label, q, measured, denoised, uncertainty, background, output_fold
 
     output_name = output_folder / f"{label}_final.pdf" # saves to output folder. TB uploaded to Overleaf after Building. 
     fig.write_image(output_name)
-    fig.show() 
+    #fig.show() 
 
     return fig
 
@@ -237,3 +239,80 @@ def make_background_comparison_figure(datasets, output_folder):
     fig.write_image(output_path)
 
     return fig
+
+def subplots(fit_params_measured, fit_params_fitted, peaks_to_show):
+
+   fig, ax = plt.subplots(
+        2 * len(peaks_to_show),
+        2,
+        figsize=(9, 5.5 * len(peaks_to_show))  ####### tb changed
+    )
+
+   if len(peaks_to_show) == 1:
+        ax = np.array([ax])
+
+   for i, peak_no in enumerate(peaks_to_show):
+        idx_plot = next(
+            (j for j, d in enumerate(fit_params_measured)
+             if d["peak_number"] == peak_no),
+            None
+        )
+
+        if idx_plot is None:
+            print(f"Peak #{peak_no} was not successfully fitted.")
+            continue
+
+        d_m = fit_params_measured[idx_plot]
+        d_f = fit_params_fitted[idx_plot]
+
+        residual_m = d_m["y"] - d_m["fit"] #Calculates residual of measured peak region 
+        residual_f = d_f["y"] - d_f["fit"]  #calculates ,, ,,of fitted ,, ,, 
+
+        r0 = 2 * i  #organizes subplots; 1st column
+        r1 = r0 + 1 #2nd column subplot
+        
+
+        
+        
+        ax[r0, 0].plot(d_m["x"], d_m["fit"], lw=2, color="C1", label="Voigt fit") #voigt fit
+        ax[r0, 0].axhline(d_m["popt"][-1], ls="--", lw=1, color="C0", label="Baseline")  #fitted background c
+        ax[r0, 0].errorbar(d_m["x"], d_m["y"], yerr=d_m["sigma"], fmt="o", ms=4, color="C0", label="Measured data") #measured data
+        ax[r0, 0].set_title(f"Measured peak {peak_no}")
+        ax[r0, 0].text(0.02, 0.95, f"({chr(97 + 4*i)})", transform=ax[r0, 0].transAxes, va="top")
+
+        if i == 0:
+            ax[r0, 0].legend(fontsize=8)
+            
+        ax[r0, 1].fill_between(
+        d_f["x"],
+        d_f["y"] - d_f["sigma"],
+        d_f["y"] + d_f["sigma"],
+        alpha=0.25,
+        label="Posterior uncertainty"
+         )       #corrected , from df["fit"] to df["y"] to show the uncertainty of the posterior mean, not the fit   
+
+        ax[r0, 1].plot(d_f["x"], d_f["fit"], lw=2, color="C1", label="Voigt fit") #voigt fit
+        ax[r0, 1].axhline(d_f["popt"][-1], ls="--", lw=1, color="C0", label="Baseline") #background
+        ax[r0, 1].errorbar(d_f["x"], d_f["y"], yerr=d_f["sigma"], fmt="o", ms=4, color="C0", label="Denoised data") #denoised data/posterior mean
+        ax[r0, 1].set_title(f"Reconstructed peak {peak_no}")
+        ax[r0, 1].text(0.02, 0.95, f"({chr(98 + 4*i)})", transform=ax[r0, 1].transAxes, va="top")
+
+        if i == 0:
+            ax[r0, 1].legend(fontsize=8)
+        #residuals goes to the 2nd row
+        ax[r1, 0].axhline(0, ls="--", lw=1, color="C0") 
+        ax[r1, 0].plot(d_m["x"], residual_m, "o-", ms=3, color="C0")
+        ax[r1, 0].set_title(f"Residuals: measured peak {peak_no}")
+        ax[r1, 0].set_xlabel("q (Å$^{-1}$)")
+        ax[r1, 0].set_ylabel("Data - fit")
+        ax[r1, 0].text(0.02, 0.95, f"({chr(99 + 4*i)})", transform=ax[r1, 0].transAxes, va="top")
+
+        ax[r1, 1].axhline(0, ls="--", lw=1, color="C0")
+        ax[r1, 1].plot(d_f["x"], residual_f, "o-", ms=3, color="C0")
+        ax[r1, 1].set_title(f"Residuals: reconstructed peak {peak_no}")
+        ax[r1, 1].set_xlabel("q (Å$^{-1}$)")
+        ax[r1, 1].set_ylabel("Data - fit")
+        ax[r1, 1].text(0.02, 0.95, f"({chr(100 + 4*i)})", transform=ax[r1, 1].transAxes, va="top")
+
+   fig.tight_layout()
+   return fig
