@@ -18,7 +18,8 @@ def unzipp_neutron(neutron_zip, data_folder):
 ####---- get x axis, y axis, measured uncertainty/data point, and peak indices in a diffraction pattern:
 
 def read_array(folder, filename):
-    return np.loadtxt(paths.data / folder / filename)
+      return np.loadtxt(paths.data / folder / filename)
+    
 
 
 def get_x(array):

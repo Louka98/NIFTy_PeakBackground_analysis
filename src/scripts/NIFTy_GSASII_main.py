@@ -51,9 +51,9 @@ d5050 = read_gsas_background("bckg5050.txt", data_folder, gsas_folder)  #synchro
 d8020 = read_gsas_background("bckg8020.txt", data_folder, gsas_folder)   #synchrotron 80% salts 20% SiO2
 
 ds = read_gsas_background("silicon.txt", data_folder, gsas_folder) #neutron experimental peaks with simulated background 
-dsa = read_gsas_background("silicon_anatoliy.txt", data_folder, gsas_folder) #neutron experimental peaks
-dms = read_gsas_background("silicon_mcstas.txt", data_folder, gsas_folder) #tb replaced
-
+dsa = read_gsas_background("silicon_anatoliy.txt", data_folder, gsas_folder) #gsas background for silicon experimental 
+#dms = read_gsas_background("silicon_mcstas.txt", data_folder, gsas_folder) #tb replaced
+dy2o3 = read_gsas_background("y2o3.txt", data_folder, gsas_folder) #gsas background for neutron y2o3 experimental 
 
 
 
@@ -131,15 +131,15 @@ neutron_cases = [
         nifty_peak_file="p_sa.dat"
     ),
     dict(
-        label="ms",
-        x_file="qms.dat",
-        measured_file="i_ms.dat",
-        nifty_background_file="b_ms.dat",
-        nifty_uncertainty_file="pu_ms.dat",
+        label="y2o3",
+        x_file="qy2o3.dat",
+        measured_file="i_y2o3.dat",
+        nifty_background_file="b_y2o3.dat",
+        nifty_uncertainty_file="pu_y2o3.dat",
         gsas_background=dms,
         peaks_to_show=[3, 4],
         kind="neutron",
-        nifty_peak_file="p_ms.dat"
+        nifty_peak_file="p_y2o3.dat"
     ),
 ]
 
