@@ -48,13 +48,13 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
     x_fitted = np.asarray(data["q"], dtype=float) #q
     y_fitted = np.asarray(data["denoised"], dtype=float) #posterior mean of peak reconstruction
     uncer_fitted = np.asarray(data["fitted_uncertainty"], dtype=float) #posterior uncertainty of peak reconstruction
-
-    peak_indices = get_peak_indices( #find peak indices based on fitted data
-        q=x_fitted,
-        y=y_fitted,
-        data_kind=data_kind
-    )
-    
+    if diffraction_type != "generated":
+            peak_indices = get_peak_indices( #find peak indices based on fitted data
+                q=x_fitted,
+                y=y_fitted,
+                data_kind=data_kind
+            )
+            
     measured_areas = []
     measured_sigma_areas = []
     fitted_areas = []
