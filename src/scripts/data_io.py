@@ -13,13 +13,18 @@ def unzipp_neutron(neutron_zip, data_folder):
       with zipfile.ZipFile(neutron_zip, "r") as zf:
            zf.extractall(data_folder)
 
-
+def unzipp_genData(genData_zip, data_folder):
+      with zipfile.ZipFile(genData_zip, "r") as zf:
+           zf.extractall(data_folder)
+           
+           
+           
+           
 ####---- get x axis, y axis, measured uncertainty/data point, and peak indices in a diffraction pattern:
 
 def read_array(folder, filename):
       return np.loadtxt(paths.data / folder / filename)
     
-
 
 def get_x(array):
     array = np.asarray(array)
@@ -74,7 +79,8 @@ def load_case_data(case, data_folder_name, data_kind): #read all files stored in
     elif data_kind == "neutron":
         measured_uncertainty = get_y(read_array(data_folder_name, case["measured_uncertainty_file"])) #uncertainty of neutron diffraction is stored in a different file
     else:
-        raise ValueError(f"Unknown data_kind: {data_kind}")
+        if data_kind == "generated": 
+            measured_uncertainty = 0
 
     #returns structured results for each case/ diffraction pattern
     return {

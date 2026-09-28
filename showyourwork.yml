@@ -39,6 +39,10 @@ datasets:
    10.5072/zenodo.584742:
       contents:
         gsas_neutron_synchrotron.zip: src/data/gsas_neutron_synchrotron.zip
+   10.5072/zenodo.606385:
+      contents:
+        generated_gaussian_peaks.zip: src/data/generated_gaussian_peaks.zip
+
 
 # Custom file dependencies
 dependencies:

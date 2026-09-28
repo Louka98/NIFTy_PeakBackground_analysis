@@ -3,9 +3,8 @@ from decimal import Decimal, ROUND_HALF_UP
 import numpy as np
 from scipy.special import voigt_profile
 from scipy.signal import find_peaks
+from scipy.optimize import curve_fit
 
-
- 
  
 def get_peak_indices(q, y, data_kind): #we search for peak indices in both neutron and xrds to be able to calculate the areas of these peak regions
     q = np.asarray(q, dtype=float) # makes sure dtype is float
@@ -36,6 +35,10 @@ def get_peak_indices(q, y, data_kind): #we search for peak indices in both neutr
  
 def voigt(x, A, x0, sigma, gamma, c):
     return A * voigt_profile(x - x0, sigma, gamma) + c #voigt_profile is normalized by he area and equals to 1 
+
+
+def gaussian_area(x, A, x0, sigma, c):
+    return ( A / (np.sqrt(2.0 * np.pi) * sigma) * np.exp(-0.5 * ((x - x0) / sigma)**2) + c)
 
 def trapezoid_area_uncertainty(x, uncer):
     x = np.asarray(x, dtype=float)
@@ -82,3 +85,106 @@ def format_with_uncertainty(value, uncertainty):
         unc_str = f"{rounded_unc:.0f}"
 
     return f"${val_str} \\pm {unc_str}$" 
+
+
+
+#fitting function for the gaussian peaks: 
+
+
+
+def fit_gaussian_peak(x, y, x_peak, window, sigma0):
+
+
+    mask = (x >= x_peak - window) & (x <= x_peak + window)
+
+    x_region = x[mask]
+    y_region = y[mask]
+
+    if len(x_region) < 5:
+        raise ValueError(f"Not enough data points around peak at q={x_peak}")
+    base = np.median(y_region) #baseline
+
+    height0 = max(np.max(y_region) - base, 1e-12) #intial height estimation
+
+    A0 = height0 * np.sqrt(2.0 * np.pi) * sigma0 #first area initialization
+
+    p0 = [
+        A0,
+        x_peak,
+        sigma0,
+        base
+    ]
+
+    dx = x_region[1] - x_region[0]
+
+    lower_bounds = [
+        0.0,
+        x_peak - window / 3,
+        dx * 1e-3,
+        -np.inf
+    ]
+
+    upper_bounds = [
+        np.inf,
+        x_peak + window / 3,
+        window,
+        np.inf
+    ]
+
+    #gaussian fit
+    popt, pcov = curve_fit(
+        gaussian_area,
+        x_region,
+        y_region,
+        p0=p0,
+        bounds=(lower_bounds, upper_bounds),
+        maxfev=50000
+    )
+    area = popt[0] #integrated area
+    y_fit = gaussian_area(x_region, *popt)
+ 
+    return area, popt, y_fit, x_region
+
+
+
+def relative_areas_with_uncertainty(areas, sigma_areas):
+    areas = np.asarray(areas, dtype=float) #makes sure dtype is float in a nparray
+    sigma_areas = np.asarray(sigma_areas, dtype=float)
+
+    total_area = np.sum(areas) 
+    #relative area
+    relative = areas / total_area
+    total_variance = np.sum(sigma_areas**2)
+    relative_sigma = np.sqrt(((1.0 - relative)**2 * sigma_areas**2  + relative**2 * (total_variance - sigma_areas**2)) / total_area**2)
+    return 100.0 * relative, 100.0 * relative_sigma
+
+
+def relative_areas(areas):
+    areas = np.asarray(areas, dtype=float)
+
+    total_area = np.sum(areas)
+    relative = areas / total_area
+
+    return 100.0 * relative
+
+
+
+def area_uncertainty_mc(x, y, s, fit_function, p0, bounds, n=1000):
+    areas = []
+
+    for _ in range(n):
+        y_sample = y + np.random.normal(0, s)
+
+        try:
+            popt, _ = curve_fit(
+                fit_function, x, y_sample,
+                p0=p0,
+                bounds=bounds,
+                maxfev=50000
+            )
+            areas.append(popt[0])
+
+        except (RuntimeError, ValueError):
+            continue
+
+    return np.std(areas, ddof=1)

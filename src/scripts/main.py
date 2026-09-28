@@ -16,12 +16,21 @@ neutron_zip = paths.data / "neutron_results.zip"
 neutron_data_folder = "neutron_results"
 neutron_output_folder = paths.figures / "neutron" #folder to save output figures
 
+
+genData_zip = paths.data / "generated_gaussian_peaks.zip"
+genData_data_folder = "genData_results"
+genData_output_folder = paths.figures / "genData" #folder to save output figures
+
+
+
 synchrotron_output_folder.mkdir(parents=True, exist_ok=True) 
 neutron_output_folder.mkdir(parents=True, exist_ok=True)
+genData_output_folder.mkdir(parents=True, exist_ok=True)
 
 
 unzipp_synchrotron(synchrotron_zip, data_folder)  #these are functions from data_io script to unzipp the zip folders
 unzipp_neutron(neutron_zip, data_folder)
+unzipp_genData(genData_zip, data_folder)
 
 
 synchrotron_cases = [
@@ -68,39 +77,6 @@ synchrotron_cases = [
 ]
 
 
-neutron_cases = [
-    {
-        "label": "ms",
-        "q_file": "qms.dat",
-        "measured_file": "i_ms.dat",
-        "measured_uncertainty_file": "silicon_mcstas_uncer.dat",
-        "denoised_file": "p_ms.dat",
-        "fitted_uncertainty_file": "pu_ms.dat",
-        "background_file": "b_ms.dat",
-        "peaks_to_show": [3, 4],
-    },
-    {
-        "label": "sa",
-        "q_file": "qsa.dat",
-        "measured_file": "i_sa.dat",
-        "measured_uncertainty_file": "silicon_uncer.dat",
-        "denoised_file": "p_sa.dat",
-        "fitted_uncertainty_file": "pu_sa.dat",
-        "background_file": "b_sa.dat",
-        "peaks_to_show": [1, 11],
-    },
-    {
-        "label": "s",
-        "q_file": "qs.dat",
-        "measured_file": "i_s.dat",
-        "measured_uncertainty_file": "silicon_uncer.dat",
-        "denoised_file": "p_s.dat",
-        "fitted_uncertainty_file": "pu_s.dat",
-        "background_file": "b_s.dat",
-        "peaks_to_show": [2, 5],
-    },
-]
-
 
 #results storing: 
 
@@ -116,7 +92,7 @@ for case in synchrotron_cases:
     synchrotron_figures.append(fig) 
 
     df_pub, peak_fig = analyze_signal( #peak area calculation for synchrotron data
-        case=case, data_folder_name=synchrotron_data_folder, data_kind="synchrotron", peaks_to_show=case["peaks_to_show"], synchrotron=True)
+        case=case, data_folder_name=synchrotron_data_folder, data_kind="synchrotron", peaks_to_show=case["peaks_to_show"],diffraction_type="synchrotron")
     
     peak_fig.savefig( #save subplots of the chosen peaks in the synchrotron output folder 
     synchrotron_output_folder / f"{case['label']}_peak_validation.pdf",
@@ -140,16 +116,16 @@ for case in synchrotron_cases:
 
 
 neutron_cases = [
-    {
-        "label": "y2o3",
-        "q_file": "qy2o3.dat",
-        "measured_file": "i_y2o3.dat",
-        "measured_uncertainty_file": "y2o3_uncer.dat" ,
-        "denoised_file": "p_y2o3.dat",
-        "fitted_uncertainty_file": "pu_y2o3.dat",
-        "background_file": "b_y2o3.dat",
-        "peaks_to_show": [3, 4],
-    },
+    # {
+    #     "label": "y2o3",
+    #     "q_file": "qy2o3.dat",
+    #     "measured_file": "i_y2o3.dat",
+    #     "measured_uncertainty_file": "y2o3_uncer.dat" ,
+    #     "denoised_file": "p_y2o3.dat",
+    #     "fitted_uncertainty_file": "pu_y2o3.dat",
+    #     "background_file": "b_y2o3.dat",
+    #     "peaks_to_show": [3, 4],
+    # },
     {
         "label": "sa",
         "q_file": "qsa.dat",
@@ -191,7 +167,7 @@ for case in neutron_cases:
         data_folder_name=neutron_data_folder,
         data_kind="neutron",
         peaks_to_show=case["peaks_to_show"],
-        synchrotron=False)
+        diffraction_type="neutron")
 
     peak_figure.savefig(neutron_output_folder / f"{case['label']}_peak_validation.pdf", bbox_inches="tight", dpi=600)
 
@@ -202,3 +178,48 @@ for case in neutron_cases:
     neutron_peak_figures[case["label"]] = peak_figure
 
     plt.close(peak_figure)
+    
+    
+    
+  
+  
+generated_gaussian_peaks = [
+    {
+        "label": "genData",
+        "q_file": "q_genData.dat",
+        "measured_file": "inten_genData.dat",
+        "measured_uncertainty_file": 0,
+        "denoised_file": "peaks_genData.dat",
+        "fitted_uncertainty_file": "peaks_uncertainty_genData.dat",
+        "background_file": "bkg_mean_genData.dat",
+        "peaks_to_show": [3, 4],
+    }]
+
+
+genData_figures = {}
+genData_tables = {}
+genData_peak_figures = {}
+
+data = load_case_data(case=generated_gaussian_peaks, data_folder_name=genData_data_folder, data_kind="generated")
+
+full_figure = make_plot(label=case["label"], q=data["q"], measured=data["measured"], denoised=data["denoised"], uncertainty=data["fitted_uncertainty"],
+    background=data["background"],
+    output_folder=neutron_output_folder)
+
+area_table, peak_figure = analyze_signal(
+    case=case,
+    data_folder_name=neutron_data_folder,
+    data_kind="generated",
+    peaks_to_show=case["peaks_to_show"],
+    diffraction_type="generated")
+
+peak_figure.savefig(genData_output_folder / f"{case['label']}_peak_validation.pdf", bbox_inches="tight", dpi=600)
+
+area_table.to_latex(genData_output_folder / f"{case['label']}_peak_areas.tex", index=False)
+
+genData_figures[case["label"]] = full_figure
+genData_tables[case["label"]] = area_table
+genData_peak_figures[case["label"]] = peak_figure
+
+plt.close(peak_figure)
+    

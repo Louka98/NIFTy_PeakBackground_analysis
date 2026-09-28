@@ -117,7 +117,7 @@ def make_plot(label, q, measured, denoised, uncertainty, background, output_fold
 
     output_name = output_folder / f"{label}_final.pdf" # saves to output folder. TB uploaded to Overleaf after Building. 
     fig.write_image(output_name)
-    #fig.show() 
+    fig.show() 
 
     return fig
 
@@ -281,7 +281,12 @@ def subplots(fit_params_measured, fit_params_fitted, peaks_to_show):
         ax[r0, 0].text(0.02, 0.95, f"({chr(97 + 4*i)})", transform=ax[r0, 0].transAxes, va="top")
 
         if i == 0:
-            ax[r0, 0].legend(fontsize=8)
+            ax[r0, 0].legend(
+                fontsize=11,
+                loc="upper left",
+                bbox_to_anchor=(1.02, 1.0),
+                borderaxespad=0
+            )            
             
         ax[r0, 1].fill_between(
         d_f["x"],
@@ -298,7 +303,12 @@ def subplots(fit_params_measured, fit_params_fitted, peaks_to_show):
         ax[r0, 1].text(0.02, 0.95, f"({chr(98 + 4*i)})", transform=ax[r0, 1].transAxes, va="top")
 
         if i == 0:
-            ax[r0, 1].legend(fontsize=8)
+            ax[r0, 1].legend(
+                fontsize=11,
+                loc="upper left",
+                bbox_to_anchor=(1.02, 1.0),
+                borderaxespad=0
+         )
         #residuals goes to the 2nd row
         ax[r1, 0].axhline(0, ls="--", lw=1, color="C0") 
         ax[r1, 0].plot(d_m["x"], residual_m, "o-", ms=3, color="C0")
