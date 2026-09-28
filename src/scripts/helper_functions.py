@@ -169,7 +169,7 @@ def relative_areas(areas):
 
 
 
-def area_uncertainty_mc(x, y, s, fit_function, p0, bounds, n=1000):
+def area_uncertainty_mc(x, y, s, fit_function, p0, bounds, n=50):
     areas = []
 
     for _ in range(n):
