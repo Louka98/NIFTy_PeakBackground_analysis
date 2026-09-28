@@ -18,7 +18,7 @@ neutron_output_folder = paths.figures / "neutron" #folder to save output figures
 
 
 genData_zip = paths.data / "generated_gaussian_peaks.zip"
-genData_data_folder = "genData_results"
+genData_data_folder = "generated_gaussian_peaks"
 genData_output_folder = paths.figures / "genData" #folder to save output figures
 
 
