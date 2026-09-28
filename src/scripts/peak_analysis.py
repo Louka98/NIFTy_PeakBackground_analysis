@@ -238,6 +238,8 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
     
     ####------------ Errors quantification ---------####
     
+    pm = r"\pm"
+    sigma = r"\sigma"
     if diffraction_type == "generated":
        
         generated_areas = np.asarray(measured_areas)
@@ -309,8 +311,6 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
             for v in delta
         ])
 
-        pm = r"\pm"
-        sigma = r"\sigma"
     
         df_pub = pd.DataFrame({
             "Peak": [f"${p}$" for p in peak_numbers],
