@@ -6,44 +6,35 @@ from matplotlib import pyplot as plt
 
 def style_figure(fig):
     fig.update_layout(
-        width=1000,
-        height=700,
-        xaxis_title="q (Å⁻¹)",
-        yaxis_title="Intensity (a.u.)",
-        font=dict(
-            family="Times New Roman",
-            size=16
-        ),
-        xaxis_title_font=dict(size=20),
-        yaxis_title_font=dict(size=20),
-        margin=dict(
-            l=70,
-            r=20,
-            t=20,
-            b=70
-        ),
-        legend=dict(
-            font=dict(size=16),
-            x=0.02,
-            y=0.98,
-            xanchor="left",
-            yanchor="top"
-        )
+    width=1000,
+    height=700,
+    xaxis_title="q (Å⁻¹)",
+    yaxis_title="Intensity (a.u.)",
+    font=dict(
+        family="Times New Roman",
+        size=16
+    ),
+    xaxis_title_font=dict(size=20),
+    yaxis_title_font=dict(size=20),
+
+    margin=dict(
+        l=70,
+        r=300,
+        t=20,
+        b=70
+    ),
+
+    legend=dict(
+        font=dict(size=16),
+        x=1.02,
+        y=0.98,
+        xanchor="left",
+        yanchor="top"
     )
 
-    fig.update_xaxes(
-        tickfont=dict(size=20),
-        showgrid=True,
-        zeroline=True
-    )
-
-    fig.update_yaxes(
-        tickfont=dict(size=20),
-        showgrid=False,
-        zeroline=False
-    )
-
+     )
     return fig
+
 
 
 def make_plot(label, q, measured, denoised, uncertainty, background, output_folder):
@@ -117,7 +108,7 @@ def make_plot(label, q, measured, denoised, uncertainty, background, output_fold
 
     output_name = output_folder / f"{label}_final.pdf" # saves to output folder. TB uploaded to Overleaf after Building. 
     fig.write_image(output_name)
-    fig.show() 
+    #fig.show() 
 
     return fig
 

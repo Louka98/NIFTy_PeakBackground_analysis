@@ -200,26 +200,70 @@ genData_figures = {}
 genData_tables = {}
 genData_peak_figures = {}
 
-data = load_case_data(case=generated_gaussian_peaks, data_folder_name=genData_data_folder, data_kind="generated")
+# data = load_case_data(case=generated_gaussian_peaks, data_folder_name=genData_data_folder, data_kind="generated")
 
-full_figure = make_plot(label=case["label"], q=data["q"], measured=data["measured"], denoised=data["denoised"], uncertainty=data["fitted_uncertainty"],
-    background=data["background"],
-    output_folder=neutron_output_folder)
+# full_figure = make_plot(label=case["label"], q=data["q"], measured=data["measured"], denoised=data["denoised"], uncertainty=data["fitted_uncertainty"],
+#     background=data["background"],
+#     output_folder=neutron_output_folder)
 
-area_table, peak_figure = analyze_signal(
-    case=case,
-    data_folder_name=neutron_data_folder,
-    data_kind="generated",
-    peaks_to_show=case["peaks_to_show"],
-    diffraction_type="generated")
+# area_table, peak_figure = analyze_signal(
+#     case=case,
+#     data_folder_name=neutron_data_folder,
+#     data_kind="generated",
+#     peaks_to_show=case["peaks_to_show"],
+#     diffraction_type="generated")
 
-peak_figure.savefig(genData_output_folder / f"{case['label']}_peak_validation.pdf", bbox_inches="tight", dpi=600)
+# peak_figure.savefig(genData_output_folder / f"{case['label']}_peak_validation.pdf", bbox_inches="tight", dpi=600)
 
-area_table.to_latex(genData_output_folder / f"{case['label']}_peak_areas.tex", index=False)
+# area_table.to_latex(genData_output_folder / f"{case['label']}_peak_areas.tex", index=False)
 
-genData_figures[case["label"]] = full_figure
-genData_tables[case["label"]] = area_table
-genData_peak_figures[case["label"]] = peak_figure
+# genData_figures[case["label"]] = full_figure
+# genData_tables[case["label"]] = area_table
+# genData_peak_figures[case["label"]] = peak_figure
 
-plt.close(peak_figure)
+# plt.close(peak_figure)
     
+    
+    
+for case in generated_gaussian_peaks:
+
+    data = load_case_data(
+        case=case,
+        data_folder_name=genData_data_folder,
+        data_kind="generated"
+    )
+
+    full_figure = make_plot(
+        label=case["label"],
+        q=data["q"],
+        measured=data["measured"],
+        denoised=data["denoised"],
+        uncertainty=data["fitted_uncertainty"],
+        background=data["background"],
+        output_folder=genData_output_folder
+    )
+
+    area_table, peak_figure = analyze_signal(
+        case=case,
+        data_folder_name=genData_data_folder,
+        data_kind="generated",
+        peaks_to_show=case["peaks_to_show"],
+        diffraction_type="generated"
+    )
+
+    peak_figure.savefig(
+        genData_output_folder / f"{case['label']}_peak_validation.pdf",
+        bbox_inches="tight",
+        dpi=600
+    )
+
+    area_table.to_latex(
+        genData_output_folder / f"{case['label']}_peak_areas.tex",
+        index=False
+    )
+
+    genData_figures[case["label"]] = full_figure
+    genData_tables[case["label"]] = area_table
+    genData_peak_figures[case["label"]] = peak_figure
+
+    plt.close(peak_figure)
