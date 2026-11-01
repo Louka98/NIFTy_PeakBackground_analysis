@@ -31,7 +31,7 @@ def main():
         original = np.loadtxt(data_folder / synchrotron_data_folder / case["measured_file"], ndmin=2)
         datasets.append({**data, **case, "kind": "synchrotron", "two_theta": original[:, 0]})
     data_sa = load_inference("Silicon_Anatoliy.npz", "SiliconStandard.dat", 1.5485)
-    data_s = load_inference("augmented_silicon.npz", "augmented_silicon.dat", 1.5485)
+    data_s = load_inference("Silicon_augmented.npz", "augmented_silicon.dat", 1.5485)
     datasets.extend([{**data_sa, "label": "sa", "kind": "neutron", "peaks_to_show": [1, 11]}, {**data_s, "label": "s", "kind": "neutron", "peaks_to_show": [2, 5]}])
     # One table and set of figures for each diffraction pattern.
     results = {}
