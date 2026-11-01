@@ -91,7 +91,7 @@ synchrotron_cases = [
         'denoised_file': 'Denoised_data_80salts_20background.dat',
         'background_file': 'background_mean8020.dat',
         'fitted_uncertainty_file': 'I_U8020.dat',
-        'peaks_to_show': [1, 13],
+        'peaks_to_show': [2, 13],
     },
 ]
 
@@ -106,7 +106,7 @@ def main():
         synchrotron_analysis[case["label"]] = {"table": table, "figure": peak_figure, "full_figure": full_figure, "peak_figure": peak_figure}
     
     data_sa = load_inference("Silicon_Anatoliy.npz", "SiliconStandard.dat", 1.5485)
-    data_s = load_inference("augmented_silicon.npz", "augmented_silicon.dat", 1.5485)
+    data_s = load_inference("Silicon_augmented.npz", "augmented_silicon.dat", 1.5485)
     data_mcstas = load_inference("Avg_silicon_McStas.npz", "Avg_Silicon_McStas.dat", 1.5485)
     data_gen = load_inference("generated_fake_diff.npz", "generated_diffraction_pattern.csv", 3.0, delimiter=",", skiprows=1)
     fullprof_relative = 100 * np.loadtxt(data_folder / "Fullprof_RA_Si.dat", comments="#", ndmin=1)
