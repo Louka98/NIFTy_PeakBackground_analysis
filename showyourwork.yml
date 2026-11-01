@@ -63,21 +63,30 @@ datasets:
 # Custom file dependencies
 dependencies:
   src/scripts/main.py:
+    - src/scripts/data_io.py
+    - src/scripts/plots.py
+    - src/scripts/peak_analysis.py
     - src/data/synchrotron_results.zip
-    - src/data/Silicon_augmented.npz
-    - src/data/Silicon_anatoliy.npz
-    - src/data/generated_fake_diff.npz
+    - src/data/Silicon_Anatoliy.npz
+    - src/data/augmented_silicon.npz
     - src/data/Avg_silicon_McStas.npz
-    - src/data/Fullprof_RA_Si.dat
+    - src/data/generated_fake_diff.npz
     - src/data/SiliconStandard.dat
     - src/data/augmented_silicon.dat
     - src/data/Avg_Silicon_McStas.dat
     - src/data/generated_diffraction_pattern.csv
-
-  
-
+    - src/data/Fullprof_RA_Si.dat
   src/scripts/NIFTy_GSASII_main.py:
-    - src/data/synchrotron_results.zip   
+    - src/scripts/main.py
+    - src/scripts/NIFTy_GSASII_analysis.py
+    - src/scripts/data_io.py
+    - src/scripts/peak_analysis.py
+    - src/scripts/plots.py
+    - src/data/synchrotron_results.zip
+    - src/data/Silicon_Anatoliy.npz
+    - src/data/augmented_silicon.npz
+    - src/data/SiliconStandard.dat
+    - src/data/augmented_silicon.dat
     - src/data/bckg1090.txt
     - src/data/bckg2080.txt
     - src/data/bckg5050.txt

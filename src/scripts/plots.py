@@ -7,7 +7,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from matplotlib import pyplot as plt
 
-# Distinct colours and line styles also help when printing in greyscale.
+# Same colours for all figures; dashed lines help distinguish the backgrounds.
 OBSERVED = "#444444"
 NIFTY = "#0072B2"
 BACKGROUND = "#D55E00"
@@ -21,8 +21,8 @@ def style_figure(fig):
     return fig
 
 
-def make_plot(label, q, measured, denoised, uncertainty, background, output_folder, background_uncertainty=None, total_uncertainty=None):
-    #Denoised are  peaks only;
+def make_plot(label, q, measured, denoised, uncertainty, background, output_folder, background_uncertainty=None, total_uncertainty=None, gsas_background=None):
+    # denoised is the peak signal only, the background is separate.
     q, measured, denoised, background = [np.asarray(v, dtype=float) for v in (q, measured, denoised, background)]
     if any(v.ndim != 1 or v.shape != q.shape or not np.all(np.isfinite(v)) for v in (q, measured, denoised, background)):
         raise ValueError("Plot vectors must be finite, matching 1D arrays.")
@@ -31,11 +31,16 @@ def make_plot(label, q, measured, denoised, uncertainty, background, output_fold
     for error in (uncertainty, background_uncertainty, total_uncertainty):
         if error is not None and (np.shape(error) != q.shape or np.any(np.asarray(error) < 0) or not np.all(np.isfinite(error))):
             raise ValueError("Uncertainties must be finite, nonnegative and match Q.")
+    if gsas_background is not None:
+        gsas_background = np.asarray(gsas_background, dtype=float)
+        if gsas_background.shape != q.shape or not np.all(np.isfinite(gsas_background)):
+            raise ValueError("GSAS background must match the plotted Q grid.")
     total = denoised + background
+    # No vertical shift for the residual, zero stays at zero.
     residual = measured - total
     fig = make_subplots(rows=3, cols=1, shared_xaxes=True, vertical_spacing=0.09, row_heights=[0.4, 0.4, 0.2], subplot_titles=["(a) Full diffraction pattern", "(b) Background-corrected pattern", "(c) Residual"])
 
-    # Full pattern: total signal and background, each with its own available s.u.
+    # Full pattern with the background and available uncertainty bands.
     if total_uncertainty is not None:
         fig.add_trace(go.Scatter(x=np.concatenate([q, q[::-1]]), y=np.concatenate([total + total_uncertainty, (total - total_uncertainty)[::-1]]), fill="toself", fillcolor="rgba(0,114,178,0.18)", line=dict(width=0), hoverinfo="skip", name="Total mean ± 1 s.u."), row=1, col=1)
     if background_uncertainty is not None:
@@ -43,16 +48,20 @@ def make_plot(label, q, measured, denoised, uncertainty, background, output_fold
     fig.add_trace(go.Scatter(x=q, y=measured, mode="markers", name="Observed", marker=dict(color=OBSERVED, size=3, opacity=0.65)), row=1, col=1)
     fig.add_trace(go.Scatter(x=q, y=total, mode="lines", name="Total posterior mean", line=dict(color=NIFTY, width=1.6)), row=1, col=1)
     fig.add_trace(go.Scatter(x=q, y=background, mode="lines", name="Background posterior mean", line=dict(color=BACKGROUND, width=1.6, dash="dash")), row=1, col=1)
+    if gsas_background is not None:
+        fig.add_trace(go.Scatter(x=q, y=gsas_background, mode="lines", name="GSAS-II background", line=dict(color="#CC79A7", width=1.6, dash="dot")), row=1, col=1)
     if background_uncertainty is None:
         fig.add_annotation(text="Background s.u. not supplied", x=0.01, y=0.95, xref="x domain", yref="y domain", showarrow=False, xanchor="left", font=dict(size=12))
 
-    # Peak-only comparison
+    # Here I compare the peaks after removing the background.
     if uncertainty is not None:
         fig.add_trace(go.Scatter(x=np.concatenate([q, q[::-1]]), y=np.concatenate([denoised + uncertainty, (denoised - uncertainty)[::-1]]), fill="toself", fillcolor="rgba(0,114,178,0.20)", line=dict(width=0), hoverinfo="skip", name="Peak mean ± 1 s.u."), row=2, col=1)
     else:
         fig.add_annotation(text="Peak s.u. unavailable", x=0.01, y=0.95, xref="x2 domain", yref="y2 domain", showarrow=False, xanchor="left", font=dict(size=12))
     fig.add_trace(go.Scatter(x=q, y=measured - background, mode="markers", name="Background-corrected observations", marker=dict(color=OBSERVED, size=3, opacity=0.65)), row=2, col=1)
     fig.add_trace(go.Scatter(x=q, y=denoised, mode="lines", name="Peak posterior mean", line=dict(color=NIFTY, width=1.6)), row=2, col=1)
+    if gsas_background is not None:
+        fig.add_trace(go.Scatter(x=q, y=measured - gsas_background, mode="lines", name="Observations − GSAS-II background", line=dict(color="#CC79A7", width=1, dash="dot")), row=2, col=1)
     fig.add_hline(y=0, line_color="gray", line_width=0.7, row=2, col=1)
 
     
@@ -70,25 +79,39 @@ def make_plot(label, q, measured, denoised, uncertainty, background, output_fold
 
 
 def make_background_comparison_figure(datasets, output_folder):
-    if len(datasets) != 7:
-        raise ValueError("The background comparison layout requires seven datasets.")
-    fig = make_subplots(rows=4, cols=2, specs=[[{}, {}], [{}, {}], [{}, {}], [{"colspan": 2}, None]], subplot_titles=["(a)", "(b)", "(c)", "(d)", "(e)", "(f)", "(g)"], horizontal_spacing=0.12, vertical_spacing=0.12)
-    positions = [(1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 2), (4, 1)]
-    for i, (d, (r, c)) in enumerate(zip(datasets, positions)):
-        showlegend = i == 0
-        x = np.asarray(d["x"])
-        y, bn, bu, bg = [np.asarray(d[key]) for key in ("measured", "nifty_background", "nifty_uncertainty", "gsas_background")]
-        fig.add_trace(go.Scatter(x=np.concatenate([x, x[::-1]]), y=np.concatenate([bn + bu, (bn - bu)[::-1]]), fill="toself", fillcolor="rgba(0,114,178,0.20)", line=dict(width=0), hoverinfo="skip", name="NIFTy background ± 1 s.u.", showlegend=showlegend), row=r, col=c)
-        fig.add_trace(go.Scatter(x=x, y=y, name="Observed", mode="lines", line=dict(color=OBSERVED, width=1), showlegend=showlegend), row=r, col=c)
-        fig.add_trace(go.Scatter(x=x, y=bn, name="NIFTy", mode="lines", line=dict(color=NIFTY, width=1.6), showlegend=showlegend), row=r, col=c)
-        fig.add_trace(go.Scatter(x=x, y=bg, name="GSAS-II", mode="lines", line=dict(color=BACKGROUND, width=1.6, dash="dash"), showlegend=showlegend), row=r, col=c)
-    fig.update_layout(template="simple_white", width=1100, height=1200, font=dict(family="Times New Roman", size=14), margin=dict(l=90, r=40, t=100, b=70), legend=dict(orientation="h", x=0, y=1.07, font=dict(size=14)))
-    # This preserves the existing assumption that each dataset's x is already Q.
+    if not datasets:
+        raise ValueError("No background comparison datasets supplied.")
+    rows = (len(datasets) + 1) // 2
+    specs = [[{}, {}] for _ in range(rows)]
+    if len(datasets) % 2:
+        specs[-1] = [{"colspan": 2}, None]
+    titles = [f"({chr(97 + i)}) {d['label']}" for i, d in enumerate(datasets)]
+    fig = make_subplots(rows=rows, cols=2, specs=specs, subplot_titles=titles, horizontal_spacing=0.12, vertical_spacing=min(0.12, 0.4 / rows))
+    band_legend_shown = False
+    for i, d in enumerate(datasets):
+        r, c = i // 2 + 1, i % 2 + 1
+        x = np.asarray(d["q"])
+        y, bn, bg = [np.asarray(d[key]) for key in ("measured", "background", "gsas_background")]
+        bu = d.get("background_uncertainty")
+        if bu is not None:
+            bu = np.asarray(bu)
+            if bu.shape != x.shape or np.any(bu < 0) or not np.all(np.isfinite(bu)):
+                raise ValueError("Background uncertainty must match the comparison grid.")
+            fig.add_trace(go.Scatter(x=np.concatenate([x, x[::-1]]), y=np.concatenate([bn + bu, (bn - bu)[::-1]]), fill="toself", fillcolor="rgba(213,94,0,0.20)", line=dict(width=0), hoverinfo="skip", name="NIFTy background ± 1 s.u.", showlegend=not band_legend_shown), row=r, col=c)
+            band_legend_shown = True
+        fig.add_trace(go.Scatter(x=x, y=y, name="Observed", mode="lines", line=dict(color=OBSERVED, width=1), showlegend=i == 0), row=r, col=c)
+        fig.add_trace(go.Scatter(x=x, y=bn, name="NIFTy background", mode="lines", line=dict(color=BACKGROUND, width=1.6, dash="dash"), showlegend=i == 0), row=r, col=c)
+        fig.add_trace(go.Scatter(x=x, y=bg, name="GSAS-II background", mode="lines", line=dict(color="#CC79A7", width=1.6, dash="dot"), showlegend=i == 0), row=r, col=c)
+    fig.update_layout(template="simple_white", width=1100, height=350 * rows, font=dict(family="Times New Roman", size=14), margin=dict(l=90, r=40, t=100, b=70), legend=dict(orientation="h", x=0, y=1.07, font=dict(size=14)))
     fig.update_xaxes(title_text="Q (Å⁻¹)", tickfont=dict(size=12), showgrid=False)
     fig.update_yaxes(title_text="Intensity (arb. units)", tickfont=dict(size=12), showgrid=True, gridcolor="#eeeeee", zeroline=False)
     output_folder = Path(output_folder)
     output_folder.mkdir(parents=True, exist_ok=True)
     fig.write_image(output_folder / "nifty_gsas_background_comparison.pdf")
+    fig.write_html(output_folder / "nifty_gsas_background_comparison.html", include_plotlyjs=True)
+    default = "0" if os.environ.get("CI", "").lower() in ("true", "1") else "1"
+    if os.environ.get("SHOW_ANALYSIS_PLOTS", default) == "1":
+        fig.show()
     return fig
 
 
@@ -130,6 +153,7 @@ def show_analysis_outputs(area_table, full_figure=None, peak_figure=None):
         return
     if full_figure is not None:
         full_figure.show()
+    # Show the table as an image, its latex file is already saved.
     table_image = plt.imread(area_table.attrs["table_image"])
     fig, ax = plt.subplots(figsize=(16, 6))
     ax.imshow(table_image)
@@ -138,6 +162,7 @@ def show_analysis_outputs(area_table, full_figure=None, peak_figure=None):
     backend = plt.get_backend().lower()
     if backend in ("agg", "pdf", "svg", "ps", "pgf", "cairo", "template") or "inline" in backend:
         warnings.warn("Matplotlib is not using a desktop backend; inspect the saved table and peak figure files, or select an interactive backend.")
+    # Wait here until I finish checking the matplotlib figures.
     plt.show(block=True)
     
     if sys.stdin.isatty():

@@ -1,173 +1,102 @@
-import matplotlib
-matplotlib.use("Agg")
-
+# Peak areas after subtracting NIFTy or GSAS backgrounds.
+from pathlib import Path
 import numpy as np
 import pandas as pd
-
-from scipy.optimize import curve_fit
-
-from data_io import *
-from plots import *
-from helper_functions import *
+from peak_analysis import peak_settings, fit_peak_series, relative_percent, format_uncertainty, save_latex_table, save_table_image, plot_peak_regions
 
 
+def read_gsas_background_file(filename, q, two_theta, axis="two_theta", skiprows=1, x_column=0, background_column=-1):
+    # I check the x values before subtracting anything.
+    array = np.loadtxt(filename, skiprows=skiprows, ndmin=2)
+    if array.shape[1] < 2:
+        raise ValueError(f"{filename}: expected an x column and a background column.")
+    if axis not in ("two_theta", "q"):
+        raise ValueError("GSAS axis must be 'two_theta' or 'q'.")
+    grid = np.asarray(two_theta if axis == "two_theta" else q, dtype=float)
+    coordinate = array[:, x_column]
+    background = array[:, background_column]
+    tolerance = 0.00051 if axis == "two_theta" else 1e-5
+    if coordinate.shape != grid.shape or not np.allclose(coordinate, grid, rtol=0, atol=tolerance):
+        raise ValueError(f"{filename}: GSAS {axis} grid differs from the input grid. Check axis, column settings and export range; no interpolation was applied.")
+    if not np.all(np.isfinite(background)):
+        raise ValueError(f"{filename}: background contains nonfinite values.")
+    return background
 
 
-#import plotly.io as pio
-#print(type(background_comparison_fig))
-#pio.renderers.default = "browser"
-#background_comparison_fig.show()
-
-
-####---- Fit window integrated Voigt peak area ----####
-
-def fit_peak_area(x, y_subtracted, uncertainty, q_peak, kind):
-    if kind == "synchrotron":
-        window = 0.03
-    elif kind == "neutron":
-        window = 0.2
-    else:
-        raise ValueError(f"Unknown kind: {kind}")
-
-    sigma0 = 0.01
-    gamma0 = 0.01
-    dx = x[1] - x[0]
-
-    mask = (x >= q_peak - window) & (x <= q_peak + window)
-
-    x_m = x[mask]
-    y_m = y_subtracted[mask]
-    s_m = uncertainty[mask]
-
-    if len(x_m) < 5:
-        return None
-
-    baseline0 = np.median(y_m)
-    A0 = np.trapz(np.clip(y_m - baseline0, 0, None), x_m)
-
-    p0 = [A0, q_peak, sigma0, gamma0, baseline0]
-
-    lb = [0.0, q_peak - window / 3, dx * 1e-3, dx * 1e-3, -np.inf] #lower bounds for fitting parameters
-
-    ub = [np.inf, q_peak + window / 3, window, window, np.inf] #upper bounds for fitting parameters
-
-    try:
-        popt, _ = curve_fit(voigt, x_m, y_m, p0=p0, bounds=(lb, ub), maxfev=50000)
-
-        y_fit = voigt(x_m, *popt) #calcualte y values based on the fitted voigt parameters
-
-        area = np.trapz(y_fit - popt[-1], x_m) #calculate area of fitted y without the background constant "c"
-        sigma_area = trapezoid_area_uncertainty(x_m, s_m) #peak area calculation 
-
-        return dict(area=area, sigma_area=sigma_area, x=x_m, y=y_m, fit=y_fit, sigma=s_m, popt=popt)
-
-    except (RuntimeError, ValueError):
-        return None
-
-
-####---- Compare NIFTy and GSAS-II peak areas ----####
-
-def compare_peak_areas_after_background_subtraction(datasets):
-    rows = []
-    all_fit_results = {}
-
-    for d in datasets:
-        x = np.asarray(d["x"], dtype=float)
-        measured = np.asarray(d["measured"], dtype=float)
-        nifty_peak_field = np.asarray(d["nifty_peak_field"], dtype=float)
-        nifty_background = np.asarray(d["nifty_background"], dtype=float)
-        gsas_background = np.asarray(d["gsas_background"], dtype=float)
-        uncertainty = np.asarray(d["nifty_uncertainty"], dtype=float)
-        kind = d["kind"]
-
-        peak_indices = get_peak_indices(q=x, y=nifty_peak_field, data_kind=kind) #finds peak centers
-
-        y_nifty = measured - nifty_background #subtract nifty background from the measured intensity
-        y_gsas = measured - gsas_background #subtract gsas background from the measured intensity
-
-        selected_peaks = d["peaks_to_show"] 
-
-        all_fit_results[d["label"]] = {}
-
-        for i, p in enumerate(peak_indices):
-            peak_number = i + 1
-
-            if selected_peaks is not None and peak_number not in selected_peaks:
-                continue
-
-            q_peak = x[p] #get peak center 
-
-            nifty_fit = fit_peak_area(x=x, y_subtracted=y_nifty, uncertainty=uncertainty, q_peak=q_peak, kind=kind) #calcuate area
-
-            gsas_fit = fit_peak_area(x=x, y_subtracted=y_gsas, uncertainty=uncertainty, q_peak=q_peak, kind=kind) 
-
-            if nifty_fit is None or gsas_fit is None:
-                continue
-
-            A_nifty = nifty_fit["area"]
-            A_gsas = gsas_fit["area"]
-
-            sigma_nifty = nifty_fit["sigma_area"]
-            sigma_gsas = gsas_fit["sigma_area"]
-
-            delta_A = A_nifty - A_gsas
-            delta_A_percent = 100 * delta_A / A_gsas if A_gsas != 0 else np.nan
-
-            rows.append(
-                dict(
-                    Dataset=d["label"],
-                    Kind=kind,
-                    Peak=peak_number,
-                    q=q_peak,
-                    A_GSAS=A_gsas,
-                    sigma_GSAS=sigma_gsas,
-                    A_NIFTy=A_nifty,
-                    sigma_NIFTy=sigma_nifty,
-                    Delta_A=delta_A,
-                    Delta_A_percent=delta_A_percent,
-                )
-            )
-
-            all_fit_results[d["label"]][peak_number] = {
-                "q": q_peak,
-                "NIFTy": nifty_fit,
-                "GSAS-II": gsas_fit,
-            }
-
-    return pd.DataFrame(rows), all_fit_results
-
-
-####---- LaTeX table ----####
-
-def make_peak_area_latex_table(df, output_folder):
-    table = pd.DataFrame({
-        "Dataset": df["Dataset"],
-        "Peak": [f"${int(p)}$" for p in df["Peak"]],
-        r"$q$ (\AA$^{-1}$)": [f"${q:.2f}$" for q in df["q"]],
-
-        r"$A_{\mathrm{GSAS-II}}$": [
-            format_with_uncertainty(a, u)
-            for a, u in zip(df["A_GSAS"], df["sigma_GSAS"])
-        ],
-
-        r"$A_{\mathrm{NIFTy}}$": [
-            format_with_uncertainty(a, u)
-            for a, u in zip(df["A_NIFTy"], df["sigma_NIFTy"])
-        ],
-
-        r"$\Delta A$": [f"${x:.3g}$" for x in df["Delta_A"]],
-        r"$\Delta A$ (\%)": [f"${x:.1f}$" for x in df["Delta_A_percent"]],
-    })
-
-    latex_path = output_folder / "peak_area_nifty_vs_gsasii_table.tex"
-
-    table.to_latex(
-        latex_path,
-        index=False,
-        escape=False,
-    )
-
-    return table
-
-
-
+def analyze_background_case(case, output_folder):
+    q = np.asarray(case["q"], dtype=float)
+    measured = np.asarray(case["measured"], dtype=float)
+    peaks = np.asarray(case["denoised"], dtype=float)
+    uncertainty = np.asarray(case["measured_uncertainty"], dtype=float)
+    nifty_background = np.asarray(case["background"], dtype=float)
+    gsas_background = np.asarray(case["gsas_background"], dtype=float)
+    arrays = [q, measured, peaks, uncertainty, nifty_background, gsas_background]
+    if any(a.ndim != 1 or a.shape != q.shape or not np.all(np.isfinite(a)) for a in arrays):
+        raise ValueError("GSAS comparison requires finite, matching 1D arrays.")
+    if len(q) < 6 or np.any(np.diff(q) <= 0) or np.any(uncertainty < 0):
+        raise ValueError("Require increasing Q and nonnegative measured uncertainties.")
+    centers, windows, widths = peak_settings(q, peaks, case["kind"], case)
+    # Same measured signal for both, only the background changes.
+    nifty_corrected = measured - nifty_background
+    gsas_corrected = measured - gsas_background
+    # Reuse the Gaussian fitting from peak_analysis, no separate Voigt fit here.
+    nifty_fits, gsas_fits = fit_peak_series(q, [nifty_corrected, gsas_corrected], [uncertainty, uncertainty], centers, windows, widths, case)
+    area_nifty = np.array([r["area"] for r in nifty_fits.values()])
+    area_gsas = np.array([r["area"] for r in gsas_fits.values()])
+    error_nifty = np.array([r["error"] for r in nifty_fits.values()])
+    error_gsas = np.array([r["error"] for r in gsas_fits.values()])
+    relative_nifty, relative_error_nifty = relative_percent(area_nifty, error_nifty)
+    relative_gsas, relative_error_gsas = relative_percent(area_gsas, error_gsas)
+    # Positive difference means the GSAS-corrected area is larger.
+    difference = np.full_like(area_nifty, np.nan)
+    np.divide(100 * (area_gsas - area_nifty), area_nifty, out=difference, where=area_nifty > 0)
+    columns = {
+        "peak_number": list(nifty_fits),
+        "q_selection_Ainv": centers,
+        "q_nifty_bg_fit_Ainv": [r["center"] for r in nifty_fits.values()],
+        "q_gsas_bg_fit_Ainv": [r["center"] for r in gsas_fits.values()],
+        "area_nifty_bg": area_nifty,
+        "area_nifty_bg_std": error_nifty,
+        "area_gsas_bg": area_gsas,
+        "area_gsas_bg_std": error_gsas,
+        "relative_nifty_bg_pct": relative_nifty,
+        "relative_nifty_bg_std_pp": relative_error_nifty,
+        "relative_gsas_bg_pct": relative_gsas,
+        "relative_gsas_bg_std_pp": relative_error_gsas,
+        "area_difference_gsas_minus_nifty": area_gsas - area_nifty,
+        "area_difference_pct": difference,
+    }
+    numeric = pd.DataFrame(columns)
+    columns = {
+        "Q (1/A)": [f"{v:.4f}" for v in centers],
+        "A_NIFTy-bg": [format_uncertainty(a, u) for a, u in zip(area_nifty, error_nifty)],
+        "A_GSAS-bg": [format_uncertainty(a, u) for a, u in zip(area_gsas, error_gsas)],
+        "r_NIFTy-bg (%)": [format_uncertainty(a, u) for a, u in zip(relative_nifty, relative_error_nifty)],
+        "r_GSAS-bg (%)": [format_uncertainty(a, u) for a, u in zip(relative_gsas, relative_error_gsas)],
+        "d_GSAS (%)": [f"{0.0 if abs(v) < 0.005 else v:.2f}" if np.isfinite(v) else "--" for v in difference],
+    }
+    # This table have the formatted numbers for the paper.
+    table = pd.DataFrame(columns)
+    folder = Path(output_folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    stem = folder / f"{case['label']}_peak_areas"
+    save_latex_table(table, stem.with_suffix(".tex"))
+    save_table_image(table, stem.with_suffix(".png"), f"{case['label']}: background-subtraction comparison")
+    numeric.to_csv(stem.with_suffix(".csv"), index=False)
+    note = ("Both columns are Gaussian-fit areas of the SAME observations after subtracting the indicated background. "
+            "NIFTy-bg is not the reconstructed peak posterior, and GSAS-bg is not a GSAS structural-refinement intensity. "
+            "Peak centres are selected from the NIFTy peak posterior using the same selection, windows and fitting function as peak_analysis.py. "
+            "Q in the table is the selection centre; both fitted centres are in the CSV. Areas are full Gaussian integrals in arbitrary intensity units times inverse angstroms, excluding the fitted constant baseline. "
+            f"All {len(centers)} fitted peaks are included in each percentage normalization, irrespective of the subplot selection. "
+            "d_GSAS = 100 (A_GSAS-bg - A_NIFTy-bg) / A_NIFTy-bg. "
+            "Standard uncertainties use the measured intensity errors and independent-point Gaussian perturbations and refitting, conditional on fixed backgrounds. "
+            "Neither background-estimation uncertainty nor cross-bin covariance is propagated. The two area estimates share the observations, so no significance statistic or independent-error uncertainty for their difference is reported. "
+            "Parentheses indicate standard uncertainty in the last digits; uncertainties on percentages are in percentage points. "
+            f"Selected-peak panels in order: {case['peaks_to_show']}.")
+    stem.with_name(stem.name + "_notes.txt").write_text(note + "\n", encoding="utf-8")
+    table.attrs["numeric_results"] = numeric.to_dict(orient="list")
+    table.attrs["fit_results"] = {"NIFTy-bg": nifty_fits, "GSAS-bg": gsas_fits}
+    table.attrs["table_image"] = str(stem.with_suffix(".png"))
+    table.attrs["uncertainty_note"] = note
+    figure = plot_peak_regions(nifty_fits, gsas_fits, case["peaks_to_show"], r"$Q$ ($\mathrm{\AA}^{-1}$)", labels=("Observations − NIFTy background", "Observations − GSAS-II background"), colors=("#0072B2", "#CC79A7"))
+    return table, figure
