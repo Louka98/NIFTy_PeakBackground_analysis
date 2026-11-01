@@ -62,7 +62,7 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
 
         full_figure = make_gsas_comparison_plot(case, folder)
-        table, _peak_figure = analyze_background_case(case, folder)
+        table = analyze_background_case(case, folder)
 
         # I dont save a peak validation figure in this comparaison script.
         # The peak fitting results is still used for my area tables.

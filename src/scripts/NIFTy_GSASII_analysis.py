@@ -98,5 +98,5 @@ def analyze_background_case(case, output_folder):
     table.attrs["fit_results"] = {"NIFTy-bg": nifty_fits, "GSAS-bg": gsas_fits}
     table.attrs["table_image"] = str(stem.with_suffix(".png"))
     table.attrs["uncertainty_note"] = note
-    figure = plot_peak_regions(nifty_fits, gsas_fits, case["peaks_to_show"], r"$Q$ ($\mathrm{\AA}^{-1}$)", labels=("Observations − NIFTy background", "Observations − GSAS-II background"), colors=("#0072B2", "#CC79A7"))
-    return table, figure
+    #figure = plot_peak_regions(nifty_fits, gsas_fits, case["peaks_to_show"], r"$Q$ ($\mathrm{\AA}^{-1}$)", labels=("Observations − NIFTy background", "Observations − GSAS-II background"), colors=("#0072B2", "#CC79A7"))
+    return table
