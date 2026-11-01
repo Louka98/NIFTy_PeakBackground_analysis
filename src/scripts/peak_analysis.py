@@ -9,10 +9,12 @@ from scipy.signal import find_peaks
 from data_io import load_case_data
 
 
+# I use a Gaussian to describe each peak, with a constant baseline.
 def gaussian_profile(x, area, center, sigma, baseline):
     return area * np.exp(-0.5 * ((x - center) / sigma)**2) / (np.sqrt(2 * np.pi) * sigma) + baseline
 
 
+# calculating the relative peak areas in percent and propagate thier errors.
 def relative_percent(areas, errors):
     total = areas.sum()
     if not np.isfinite(total) or total <= 0:
@@ -23,8 +25,9 @@ def relative_percent(areas, errors):
     return 100 * relative, 100 * uncertainty
 
 
+# Here I fit one peak and estimate how much its area can change with the noise.
 def fit_peak(x, y, uncertainty, center, window, sigma0, rng, draws):
-    # Take the small region around this peak.
+    # I select only the points around this peak, so the other peaks dont affect the fit.
     mask = np.abs(x - center) <= window
     xr, yr = x[mask], y[mask]
     sr = None if uncertainty is None else uncertainty[mask]
@@ -41,7 +44,7 @@ def fit_peak(x, y, uncertainty, center, window, sigma0, rng, draws):
     if sr is None:
         return {"area": popt[0], "error": np.nan, "center": popt[1], "x": xr, "y": yr, "sigma": None, "fit": fitted}
 
-    # Add noise and fit again to estimate the area uncertainty.
+    # Here I add random noise several times and fit again, to get the uncertanty on the area.
     simulated_areas = []
     for _ in range(draws):
         simulated = fitted + rng.normal(0, sr)
@@ -57,8 +60,9 @@ def fit_peak(x, y, uncertainty, center, window, sigma0, rng, draws):
     return {"area": popt[0], "error": np.std(simulated_areas, ddof=1), "center": popt[1], "x": xr, "y": yr, "sigma": sr, "fit": fitted}
 
 
+# I format the values and uncertanties for the tables in the paper.
 def format_uncertainty(value, uncertainty):
-    # I keep 2 significant digits for the uncertainty.
+    # I keep two significant digits for the error, otherwise the table have too many numbers.
 
     if not np.isfinite(value):
         return "--"
@@ -80,6 +84,7 @@ def format_uncertainty(value, uncertainty):
     return f"{rounded:.{decimals}f}({last_digits})"
 
 
+# I write my results as a LaTeX table so it can be included in the manuscript.
 def save_latex_table(df, filename):
 
     headings = {
@@ -105,6 +110,7 @@ def save_latex_table(df, filename):
     Path(filename).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+# I plot the selected peak regions to check how the fitted curves looks.
 def plot_peak_regions(measured, reconstructed, selected, xlabel, labels=("Background-corrected observations", "Peak posterior mean"), colors=("#444444", "#0072B2")):
     selected = list(selected)
     if not selected:
@@ -130,8 +136,9 @@ def plot_peak_regions(measured, reconstructed, selected, xlabel, labels=("Backgr
     return fig
 
 
+# I choose peak positions and fitting windows depending on the diffraction data.
 def peak_settings(q, reconstructed, kind, case):
-    # I use the same peak centres and windows for both comparisons.
+    # I use same centres and windows for both methods so the comparaison is fair.
     if kind == "generated":
         wavelength = case.get("wavelength", 3.0)
         centers = np.array([1.5, 2.0, 2.5, 3.0, 3.5, 4.0])
@@ -154,8 +161,9 @@ def peak_settings(q, reconstructed, kind, case):
     return centers, np.full(len(centers), window), np.full(len(centers), 0.01)
 
 
+# Here I apply the same fitting to several signals for the comparison.
 def fit_peak_series(q, signals, uncertainties, centers, windows, widths, case):
-    # Fit all peaks here; peaks_to_show only decides what I plot.
+    # I fit all the peaks here, peaks_to_show is only for choosing which ones I plot.
     draws = int(case.get("area_mc_samples", 100))
     if draws < 2:
         raise ValueError("area_mc_samples must be at least 2.")
@@ -170,6 +178,7 @@ def fit_peak_series(q, signals, uncertainties, centers, windows, widths, case):
     return results
 
 
+# I compare the measured and reconstructed peaks and calculate the areas.
 def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction_type):
     if data_kind == "synchrotron" and "q" not in case:
         data = load_case_data(case, data_folder_name, data_kind)
@@ -202,7 +211,7 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
         raise ValueError("Background must match the measured data grid.")
     if len(centers) == 0:
         raise ValueError(f"No peaks found for {case['label']}.")
-    # Background is removed from the measured signal, not from the peak model.
+    # I remove background from measured data here, not from the peak model itself.
     corrected = observed - background
     draws = int(case.get("area_mc_samples", 100))
     if draws < 2:
@@ -216,7 +225,7 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
     error_reconstructed = np.array([r["error"] for r in reconstructed_fits.values()])
     relative_corrected, relative_error_corrected = relative_percent(area_corrected, error_corrected)
     relative_reconstructed, relative_error_reconstructed = relative_percent(area_reconstructed, error_reconstructed)
-    # Keep the full numbers in numeric_results (attrs), rounding is only for the table.
+    # I keep full values in numeric_results, and round only what is shown in the table.
     difference_pct = np.full_like(area_corrected, np.nan)
     np.divide(100 * (area_reconstructed - area_corrected), area_corrected, out=difference_pct, where=area_corrected > 0)
     if np.any(area_corrected <= error_corrected):
@@ -251,7 +260,7 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
         "d_A (%)": [f"{0.0 if abs(v) < 0.005 else v:.2f}" if np.isfinite(v) else "--" for v in difference_pct],
     }
     df_pub = pd.DataFrame(columns)
-    # FullProf is only a comparison for the Anatoliy silicon table.
+    # I use FullProf only for comparing the Anatoliy silicon results, not for the other cases.
     if case["label"] == "sa":
         reference = np.asarray(case["fullprof_relative"], dtype=float)
         if reference.shape != (11,) or len(centers) != 11 or not np.all(np.isfinite(reference)) or np.any(reference < 0):
@@ -261,7 +270,7 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
         df_pub["r_FP-bg (%)"] = [f"{v:.4f}" for v in reference]
         numeric["relative_area_fullprof_background_pct"] = reference
 
-    # Nothing is saved in this function. main.py saves the latex table, the full pattern and the peak figure.
+    # This function dont save the outputs, I do that in main.py after the analysis.
     df_pub.attrs["title"] = f"{case['label']}: Gaussian peak areas"
     df_pub.attrs["selected_peak_numbers"] = list(peaks_to_show)
     note = ("Q_corr is the fitted centre of the background-corrected observed peak, in inverse angstroms. "
@@ -286,3 +295,29 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
     df_pub.attrs["uncertainty_note"] = note
     fig = plot_peak_regions(measured_fits, reconstructed_fits, peaks_to_show, xlabel)
     return df_pub, fig
+
+
+# I save the table also as a PNG image, this is useful for checking it quickly.
+def save_table_image(df, filename, title=None):
+    """Save a pandas table as a PNG image."""
+    from matplotlib import pyplot as plt
+
+    filename = Path(filename)
+    filename.parent.mkdir(parents=True, exist_ok=True)
+    fig_width = max(9, 1.7 * len(df.columns))
+    fig_height = max(2.5, 0.48 * (len(df) + 2))
+    fig, ax = plt.subplots(figsize=(fig_width, fig_height))
+    ax.axis("off")
+    if title:
+        ax.set_title(title, fontsize=13, pad=16)
+    table = ax.table(
+        cellText=df.astype(str).values,
+        colLabels=[str(col) for col in df.columns],
+        loc="center",
+        cellLoc="center",
+    )
+    table.auto_set_font_size(False)
+    table.set_fontsize(9)
+    table.scale(1, 1.3)
+    fig.savefig(filename, dpi=200, bbox_inches="tight")
+    plt.close(fig)
