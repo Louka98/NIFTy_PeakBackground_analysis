@@ -105,7 +105,7 @@ def main():
         synchrotron_figures.append(full_figure)
         synchrotron_analysis[case["label"]] = {"table": table, "figure": peak_figure, "full_figure": full_figure, "peak_figure": peak_figure}
     
-    data_sa = load_inference("Silicon_Anatoliy.npz", "SiliconStandard.dat", 1.5485)
+    data_sa = load_inference("Silicon_anatoliy.npz", "SiliconStandard.dat", 1.5485)
     data_s = load_inference("Silicon_augmented.npz", "augmented_silicon.dat", 1.5485)
     data_mcstas = load_inference("Avg_silicon_McStas.npz", "Avg_Silicon_McStas.dat", 1.5485)
     data_gen = load_inference("generated_fake_diff.npz", "generated_diffraction_pattern.csv", 3.0, delimiter=",", skiprows=1)

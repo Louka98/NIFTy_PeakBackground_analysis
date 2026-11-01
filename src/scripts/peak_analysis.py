@@ -6,7 +6,6 @@ import pandas as pd
 from matplotlib import pyplot as plt
 from scipy.optimize import curve_fit
 from scipy.signal import find_peaks
-import paths
 from data_io import load_case_data
 
 
@@ -102,23 +101,8 @@ def save_latex_table(df, filename):
     lines = [r"\begin{tabular}{" + "r" * len(df.columns) + "}", r"\hline", " & ".join(headings[column] for column in df.columns) + r" \\", r"\hline"]
     lines.extend(" & ".join(str(value) for value in row) + r" \\" for row in df.itertuples(index=False, name=None))
     lines.extend([r"\hline", r"\end{tabular}"])
+    Path(filename).parent.mkdir(parents=True, exist_ok=True)
     Path(filename).write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def save_table_image(df, filename, title):
-    fig, ax = plt.subplots(figsize=(max(12, 1.9 * len(df.columns)), max(3, 0.48 * len(df) + 1.8)))
-    ax.axis("off")
-    ax.set_title(title, pad=18)
-    labels = [str(column).replace("Q_corr (1/A)", "Q_corr (Å⁻¹)").replace("Q (1/A)", "Q (Å⁻¹)") for column in df.columns]
-    table = ax.table(cellText=df.values, colLabels=labels, cellLoc="center", loc="center")
-    table.auto_set_font_size(False)
-    table.set_fontsize(10)
-    table.scale(1, 1.8)
-    table.auto_set_column_width(col=list(range(len(df.columns))))
-    difference_note = "d_GSAS = 100 × (A_GSAS-bg − A_NIFTy-bg) / A_NIFTy-bg" if "d_GSAS (%)" in df else "d_A = 100 × (A_NIFTy − A_corr) / A_corr"
-    fig.text(0.5, 0.01, "Areas: arb. units × Å⁻¹. Parentheses: s.u. in last digits. [u n/a]: unavailable.  " + difference_note, ha="center", fontsize=9)
-    fig.savefig(filename, dpi=200, bbox_inches="tight")
-    plt.close(fig)
 
 
 def plot_peak_regions(measured, reconstructed, selected, xlabel, labels=("Background-corrected observations", "Peak posterior mean"), colors=("#444444", "#0072B2")):
@@ -232,7 +216,7 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
     error_reconstructed = np.array([r["error"] for r in reconstructed_fits.values()])
     relative_corrected, relative_error_corrected = relative_percent(area_corrected, error_corrected)
     relative_reconstructed, relative_error_reconstructed = relative_percent(area_reconstructed, error_reconstructed)
-    # Keep the full numbers in csv, rounding is only for the table.
+    # Keep the full numbers in numeric_results (attrs), rounding is only for the table.
     difference_pct = np.full_like(area_corrected, np.nan)
     np.divide(100 * (area_reconstructed - area_corrected), area_corrected, out=difference_pct, where=area_corrected > 0)
     if np.any(area_corrected <= error_corrected):
@@ -277,13 +261,8 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
         df_pub["r_FP-bg (%)"] = [f"{v:.4f}" for v in reference]
         numeric["relative_area_fullprof_background_pct"] = reference
 
-    folder = Path(paths.figures) / "peak_area_tables" / diffraction_type
-    folder.mkdir(parents=True, exist_ok=True)
-    image_path = folder / f"{case['label']}_peak_areas.png"
-    save_table_image(df_pub, image_path, f"{case['label']}: Gaussian peak areas")
-    numeric.to_csv(folder / f"{case['label']}_peak_areas.csv", index=False)
-    save_latex_table(df_pub, folder / f"{case['label']}_peak_areas.tex")
-    df_pub.attrs["table_image"] = str(image_path)
+    # Nothing is saved in this function. main.py saves the latex table, the full pattern and the peak figure.
+    df_pub.attrs["title"] = f"{case['label']}: Gaussian peak areas"
     df_pub.attrs["selected_peak_numbers"] = list(peaks_to_show)
     note = ("Q_corr is the fitted centre of the background-corrected observed peak, in inverse angstroms. "
             "A_corr and A_NIFTy are full Gaussian integrals with respect to Q, excluding the fitted constant baseline. "
@@ -302,7 +281,6 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
     if diffraction_type == "generated":
         note += " The generated profiles were Gaussian in two-theta; a Gaussian fit in Q is an approximation. Generator areas in degrees must be converted to Q-integrated reference areas before comparison."
     note += f" Selected-peak panels, left to right: {list(peaks_to_show)}. Panel letters replace titles; identify the peaks in the manuscript caption."
-    (folder / f"{case['label']}_peak_areas_notes.txt").write_text(note + "\n", encoding="utf-8")
     df_pub.attrs["numeric_results"] = numeric.to_dict(orient="list")
     df_pub.attrs["fit_results"] = {"corrected": measured_fits, "reconstructed": reconstructed_fits}
     df_pub.attrs["uncertainty_note"] = note
