@@ -20,7 +20,7 @@ dag:
     width: "1"
   # Files and glob patterns to ignore
   # ignore_files:
-  #  - src/tex/orcid-ID.png
+  #  - src/tex/orcid-ID.pnga
 
 
 # Externally-hosted datasets, e.g. on Zenodo
@@ -32,30 +32,61 @@ datasets:
       contents:
         synchrotron_results.zip: src/data/synchrotron_results.zip
 
-   10.5072/zenodo.584752:
-      contents:
-        neutron_results.zip: src/data/neutron_results.zip
+  #  10.5072/zenodo.626600:
+  #     contents:
+  #       neutron_results.zip: src/data/neutron_results.zip
 
-   10.5072/zenodo.584742:
-      contents:
-        gsas_neutron_synchrotron.zip: src/data/gsas_neutron_synchrotron.zip
+   10.5072/zenodo.629721:
+      contents:   
+        Silicon_augmented.npz: src/data/Silicon_augmented.npz
+        Silicon_anatoliy.npz: src/data/Silicon_anatoliy.npz
+        generated_fake_diff.npz: src/data/generated_fake_diff.npz
+        Avg_silicon_McStas.npz: src/data/Avg_silicon_McStas.npz
+        Fullprof_RA_Si.dat: src/data/Fullprof_RA_Si.dat
+        SiliconStandard.dat: src/data/SiliconStandard.dat
+        augmented_silicon.dat: src/data/augmented_silicon.dat
+        Avg_Silicon_McStas.dat: src/data/Avg_Silicon_McStas.dat
 
-   10.5072/zenodo.606385:
+
+
+   10.5072/zenodo.627043:
       contents:
-        generated_gaussian_peaks.zip: src/data/generated_gaussian_peaks.zip
+        bckg1090.txt: src/data/bckg1090.txt
+        bckg2080.txt: src/data/bckg2080.txt
+        bckg5050.txt: src/data/bckg5050.txt
+        bckg8020.txt: src/data/bckg8020.txt
+        gsas_augmented_silicon.txt: src/data/gsas_augmented_silicon.txt
+        gsas_strandard_silicon.txt: src/data/gsas_strandard_silicon.txt
+
 
 
 # Custom file dependencies
 dependencies:
   src/scripts/main.py:
     - src/data/synchrotron_results.zip
-    - src/data/neutron_results.zip
-    - src/data/generated_gaussian_peaks.zip
+    - src/data/augmented_silicon.npz
+    - src/data/Silicon_Anatoliy.npz
+    - src/data/generated_fake_diff.npz
+    - src/data/Avg_silicon_McStas.npz
+    - src/data/Fullprof_RA_Si.dat
+    - src/data/SiliconStandard.dat
+    - src/data/augmented_silicon.dat
+    - src/data/Avg_Silicon_McStas.dat
+    - src/data/generated_diffraction_pattern.csv
+
+  
 
   src/scripts/NIFTy_GSASII_main.py:
-    - src/data/synchrotron_results.zip
-    - src/data/neutron_results.zip
-    - src/data/gsas_neutron_synchrotron.zip
+    - src/data/synchrotron_results.zip   
+    - src/data/bckg1090.txt
+    - src/data/bckg2080.txt
+    - src/data/bckg5050.txt
+    - src/data/bckg8020.txt
+    - src/data/gsas_augmented_silicon.txt
+    - src/data/gsas_strandard_silicon.txt
+
+
+
   # src/tex/ms.tex:
   #   - src/tex/stylesheet.tex
 

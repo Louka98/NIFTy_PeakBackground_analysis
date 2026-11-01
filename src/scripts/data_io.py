@@ -20,6 +20,31 @@ def unzipp_genData(genData_zip, data_folder):
            
            
            
+#extract .npz files content:
+
+def load_npz_case(case):
+    #original = np.loadtxt(case["measured_file"])
+    original = np.loadtxt(case["measured_file"], delimiter=case.get("delimiter"), skiprows=case.get("skiprows", 0))
+    measured_uncertainty = original[:, 2]
+    
+    with np.load(case["npz_file"]) as data:
+        two_theta = data["data_x"]
+        wavelength = case["wavelength"]
+
+        if original.shape[0] != len(two_theta) or not np.allclose(original[:, 0], two_theta, rtol=0, atol=5.1e-4):
+            raise ValueError("The original and .npz angular grids do not match.")
+
+        q = 4 * np.pi * np.sin(np.radians(two_theta / 2)) / wavelength
+
+        return {
+            "q": q,
+            "measured": data["data_y"],
+            "measured_uncertainty": measured_uncertainty,
+            "denoised": data["posterior_mean_rate"],
+            "fitted_uncertainty": data["posterior_std_rate"],
+            "background": data["background_mean_rate"],
+            "background_uncertainty": data["background_std_rate"],
+        }    
 ####---- get x axis, y axis, measured uncertainty/data point, and peak indices in a diffraction pattern:
 
 def read_array(folder, filename):
@@ -60,7 +85,8 @@ def get_synchrotron_measured_uncertainty(measured_array):
 
 
 
-def load_case_data(case, data_folder_name, data_kind): #read all files stored in Zenodo from the unzipped folder above
+def load_case_data(case, data_folder_name, data_kind):
+    #read all files stored in Zenodo from the unzipped folder above
     q_array = read_array(data_folder_name, case["q_file"]) #scattering vector q
     measured_array = read_array(data_folder_name, case["measured_file"]) #2theta, intensity, uncertainty
     denoised_array = read_array(data_folder_name, case["denoised_file"]) #inference vectors (peak posterior mean, and uncertainty)

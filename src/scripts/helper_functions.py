@@ -37,8 +37,9 @@ def voigt(x, A, x0, sigma, gamma, c):
     return A * voigt_profile(x - x0, sigma, gamma) + c #voigt_profile is normalized by he area and equals to 1 
 
 
-def gaussian_area(x, A, x0, sigma, c):
-    return ( A / (np.sqrt(2.0 * np.pi) * sigma) * np.exp(-0.5 * ((x - x0) / sigma)**2) + c)
+def gaussian_area(x, A, x0, c):
+    sigma = 1
+    return (A / (np.sqrt(2.0 * np.pi) * sigma) * np.exp(-0.5 * ((x - x0) / sigma)**2) + c )
 
 def trapezoid_area_uncertainty(x, uncer):
     x = np.asarray(x, dtype=float)
@@ -94,7 +95,7 @@ def format_with_uncertainty(value, uncertainty):
 
 def fit_gaussian_peak(x, y, x_peak, window, sigma0):
 
-
+    sigma = 1 #fixed peak width
     mask = (x >= x_peak - window) & (x <= x_peak + window)
 
     x_region = x[mask]
@@ -102,34 +103,27 @@ def fit_gaussian_peak(x, y, x_peak, window, sigma0):
 
     if len(x_region) < 5:
         raise ValueError(f"Not enough data points around peak at q={x_peak}")
-    base = np.median(y_region) #baseline
+    base = np.median(y_region) #baseline --- tBD: try without this
 
     height0 = max(np.max(y_region) - base, 1e-12) #intial height estimation
+   # height0 = max(np.max(y_region) , 1e-12) #intial height estimation
 
-    A0 = height0 * np.sqrt(2.0 * np.pi) * sigma0 #first area initialization
+
+    A0 = height0 * np.sqrt(2.0 * np.pi) * sigma #first area initialization
 
     p0 = [
         A0,
         x_peak,
-        sigma0,
         base
     ]
 
     dx = x_region[1] - x_region[0]
 
-    lower_bounds = [
-        0.0,
-        x_peak - window / 3,
-        dx * 1e-3,
-        -np.inf
-    ]
+    lower_bounds = [ 0.0, x_peak - window / 3, -np.inf]
+    #lower_bounds = [0.0, x_peak - window / 3, dx * 1e-3]
 
-    upper_bounds = [
-        np.inf,
-        x_peak + window / 3,
-        window,
-        np.inf
-    ]
+    upper_bounds = [np.inf, x_peak + window / 3, np.inf]
+    #upper_bounds = [np.inf, x_peak + window / 3, window]
 
     #gaussian fit
     popt, pcov = curve_fit(
