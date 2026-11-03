@@ -28,6 +28,15 @@ datasets:
   # 10.5281/zenodo.6468327:
   #   contents:
   #     TOI640b.json: src/data/TOI640b.json
+
+   10.5072/zenodo.632434:
+      contents:
+        2311042NaCl.cif: src/data/2311042NaCl.cif
+        8103685MgCl.cif: src/data/8103685MgCl.cif
+        9008651KCl.cif: src/data/9008651KCl.cif
+        Si.cif: src/data/Si.cif
+        
+
    10.5072/zenodo.503509:
       contents:
         synchrotron_results.zip: src/data/synchrotron_results.zip
@@ -76,6 +85,10 @@ dependencies:
     - src/data/Avg_Silicon_McStas.dat
     - src/data/generated_diffraction_pattern.csv
     - src/data/Fullprof_RA_Si.dat
+    - src/data/2311042NaCl.cif
+    - src/data/8103685MgCl.cif
+    - src/data/9008651KCl.cif
+    - src/data/Si.cif
   src/scripts/NIFTy_GSASII_main.py:
     - src/scripts/main.py
     - src/scripts/NIFTy_GSASII_analysis.py
