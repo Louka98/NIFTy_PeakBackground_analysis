@@ -76,7 +76,7 @@ dependencies:
     - src/scripts/plots.py
     - src/scripts/peak_analysis.py
     - src/data/synchrotron_results.zip
-    - src/data/Silicon_Anatoliy.npz
+    - src/data/Silicon_anatoliy.npz
     - src/data/Silicon_augmented.npz
     - src/data/Avg_silicon_McStas.npz
     - src/data/generated_fake_diff.npz
@@ -96,7 +96,7 @@ dependencies:
     - src/scripts/peak_analysis.py
     - src/scripts/plots.py
     - src/data/synchrotron_results.zip
-    - src/data/Silicon_Anatoliy.npz
+    - src/data/Silicon_anatoliy.npz
     - src/data/Silicon_augmented.npz
     - src/data/SiliconStandard.dat
     - src/data/augmented_silicon.dat
