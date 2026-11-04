@@ -209,7 +209,7 @@ def main(kind="all"):
     silicon, mixture = [], []
 
     if kind in ("all", "neutron"):
-        silicon = calculate_phase(folder / "Si.cif", "Si", NEUTRON_WAVELENGTH,
+        silicon = calculate_phase(folder / "Si_COD.cif", "Si", NEUTRON_WAVELENGTH,
                                   (1.9, 7.8), neutron=True)
         # I dont force 11 reflections here becuase the CIF structure decides this.
         note = (f"Si B_iso={SILICON_B} A^2, user-supplied override."
