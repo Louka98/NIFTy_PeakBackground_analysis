@@ -88,7 +88,7 @@ dependencies:
     - src/data/2311042NaCl.cif
     - src/data/8103685MgCl.cif
     - src/data/9008651KCl.cif
-    - src/data/Si.cif
+    - src/data/Si_COD.cif
   src/scripts/NIFTy_GSASII_main.py:
     - src/scripts/main.py
     - src/scripts/NIFTy_GSASII_analysis.py
