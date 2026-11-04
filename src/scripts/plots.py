@@ -51,7 +51,7 @@ def style_figure(fig):
 
 
 
-def make_plot(label, q, measured, denoised, uncertainty, background, output_folder, background_uncertainty=None, total_uncertainty=None):
+def make_plot(label, q, measured, denoised, uncertainty, background, output_folder, background_uncertainty=None, total_uncertainty=None, peak_annotations=None):
     # Here I plot only NIFTy results with the observations, there is no GSAS curve.
     # I show the posterior mean, uncertainty and residual to check the reconstruction.
     q, measured, denoised, background = [np.asarray(v, dtype=float) for v in (q, measured, denoised, background)]
@@ -135,7 +135,29 @@ def make_plot(label, q, measured, denoised, uncertainty, background, output_fold
     fig.add_trace(go.Scatter(x=q, y=residual, mode="lines", name="Residual (observed − total)", line=dict(color=RESIDUAL, width=1)), row=3, col=1)
     fig.add_hline(y=0, line_color="gray", line_width=0.8, row=3, col=1)
 
+    # I label only the selected peaks on the full pattern, the others are in the table.
+    for center, hkl in (peak_annotations or []):
+        index = int(np.argmin(np.abs(q - center)))
+        short_label = hkl if len(hkl) <= 55 else hkl[:52] + "..."
+        fig.add_annotation(x=float(q[index]), y=float(measured[index]), text=short_label,
+                           showarrow=True, arrowhead=2, ax=0, ay=-30,
+                           font=dict(size=10), row=1, col=1)
+
     style_figure(fig)
+    # Each subplot gets its own legend. The residual stays beside the last panel.
+    for trace in fig.data:
+        if trace.yaxis == "y":
+            trace.legend = "legend"
+        elif trace.yaxis == "y2":
+            trace.legend = "legend2"
+        elif trace.yaxis == "y3":
+            trace.legend = "legend3"
+    fig.update_layout(
+        margin=dict(l=90, r=285, t=80, b=65),
+        legend=dict(x=1.01, y=1.0, xanchor="left", yanchor="top", font=dict(size=12)),
+        legend2=dict(x=1.01, y=0.54, xanchor="left", yanchor="top", font=dict(size=12)),
+        legend3=dict(x=1.01, y=0.12, xanchor="left", yanchor="top", font=dict(size=12)),
+    )
     fig.update_layout(title=dict(text=pattern_title(label), x=0.5, y=0.99))
     fig.update_xaxes(title_text="Q (Å⁻¹)", row=3, col=1)
     fig.update_yaxes(title_text="Residual (arb. units)", row=3, col=1)
@@ -149,7 +171,8 @@ def make_plot(label, q, measured, denoised, uncertainty, background, output_fold
 
 
 def make_gsas_comparison_plot(case, output_folder):
-    q = np.asarray(case["q"])
+    # I always use Q on the x axis, the original GSAS 2theta was only for reading.
+    q = np.asarray(case["q"], dtype=float)
     measured = np.asarray(case["measured"])
     nifty = np.asarray(case["background"])
     gsas = np.asarray(case["gsas_background"])
@@ -248,9 +271,7 @@ def make_background_comparison_figure(datasets, output_folder):
     fig.write_image(output_folder / "nifty_gsas_background_comparison.pdf")
     fig.write_html(output_folder / "nifty_gsas_background_comparison.html", include_plotlyjs=True)
 
-    default = "0" if os.environ.get("CI", "").lower() in ("true", "1") else "1"
-    if os.environ.get("SHOW_ANALYSIS_PLOTS", default) == "1":
-        fig.show()
+    # I keep the saved PDF/HTML and dont open a new browser for every figure.
     return fig
 
 
@@ -287,28 +308,7 @@ def subplots(fit_params_measured, fit_params_fitted, peaks_to_show, gaussian):
 
 
 def show_analysis_outputs(area_table, full_figure=None, peak_figure=None):
-    default = "0" if os.environ.get("CI", "").lower() in ("true", "1") else "1"
-    if os.environ.get("SHOW_ANALYSIS_PLOTS", default) != "1":
-        if peak_figure is not None:
-            plt.close(peak_figure)
-        return
-    if full_figure is not None:
-        full_figure.show()
-
-    table_image = plt.imread(area_table.attrs["table_image"])
-    fig, ax = plt.subplots(figsize=(16, 6))
-    ax.imshow(table_image)
-    ax.axis("off")
-    fig.tight_layout()
-    backend = plt.get_backend().lower()
-    if backend in ("agg", "pdf", "svg", "ps", "pgf", "cairo", "template") or "inline" in backend:
-        warnings.warn("Matplotlib is not using a desktop backend; inspect the saved table and peak figure files, or select an interactive backend.")
-    plt.show(block=True)
-
-    if sys.stdin.isatty():
-        input("Review the full pattern, selected peaks and table; press Enter to continue: ")
-    else:
-        warnings.warn("No interactive terminal: cannot wait for confirmation of the Plotly review.")
-    plt.close(fig)
+    # I dont show or stop for any plot, the files was already saved before.
+    # This old helper stays here in case an other script still imports it.
     if peak_figure is not None:
         plt.close(peak_figure)

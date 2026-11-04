@@ -7,6 +7,7 @@ from matplotlib import pyplot as plt
 from scipy.optimize import curve_fit
 from scipy.signal import find_peaks
 from data_io import load_case_data
+from reference_matching import match_reflections
 
 
 # I use a Gaussian to describe each peak, with a constant baseline.
@@ -102,16 +103,27 @@ def save_latex_table(df, filename):
         'r_GSAS-bg (%)': '$r_{\\mathrm{GSAS-bg}}$ (\\%)',
         'd_GSAS (%)': '$d_{\\mathrm{GSAS}}$ (\\%)',
         'r_FP-bg (%)': '$r_{\\mathrm{FP-bg}}$ (\\%)',
+        'Phase': 'Phase',
+        'hkl candidate': '$hkl$ candidate',
+        'Q_CIF (1/A)': '$Q_{\\mathrm{CIF}}$ (\\AA$^{-1}$)',
+        'dQ (1/A)': '$\\Delta Q$ (\\AA$^{-1}$)',
+        'r_NIFTy* (%)': '$r_{\\mathrm{NIFTy}}^{*}$ (\\%)',
+        'r_CIF* (%)': '$r_{\\mathrm{CIF}}^{*}$ (\\%)',
+        'd_NIFTy-CIF* (pp)': '$\\Delta r_{\\mathrm{NIFTy-CIF}}^{*}$ (pp)',
     }
     lines = [r"\begin{tabular}{" + "r" * len(df.columns) + "}", r"\hline", " & ".join(headings[column] for column in df.columns) + r" \\", r"\hline"]
-    lines.extend(" & ".join(str(value) for value in row) + r" \\" for row in df.itertuples(index=False, name=None))
+    # I escape special signs in cell text but keep the formatted maths values.
+    def latex_cell(value):
+        text = str(value)
+        return text.replace("&", r"\&").replace("%", r"\%").replace("_", r"\_")
+    lines.extend(" & ".join(latex_cell(value) for value in row) + r" \\" for row in df.itertuples(index=False, name=None))
     lines.extend([r"\hline", r"\end{tabular}"])
     Path(filename).parent.mkdir(parents=True, exist_ok=True)
     Path(filename).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 # I plot the selected peak regions to check how the fitted curves looks.
-def plot_peak_regions(measured, reconstructed, selected, xlabel, labels=("Background-corrected observations", "Peak posterior mean"), colors=("#444444", "#0072B2")):
+def plot_peak_regions(measured, reconstructed, selected, xlabel, peak_labels=None, labels=("Background-corrected observations", "Peak posterior mean"), colors=("#444444", "#0072B2")):
     selected = list(selected)
     if not selected:
         raise ValueError("peaks_to_show must contain at least one peak number.")
@@ -123,6 +135,9 @@ def plot_peak_regions(measured, reconstructed, selected, xlabel, labels=("Backgr
         for result, color, label in [(measured[number], colors[0], labels[0]), (reconstructed[number], colors[1], labels[1])]:
             ax.errorbar(result["x"], result["y"], yerr=result["sigma"], fmt=".", color=color, alpha=0.55, label=label)
             ax.plot(result["x"], result["fit"], color=color)
+        # Here I mark the possible hkl beside the peak, even if its a blend.
+        if peak_labels is not None:
+            ax.set_title(f"Peak {number}: {peak_labels[number - 1]}", fontsize=10)
         ax.set(xlabel=xlabel, ylabel="Intensity (arb. units)")
         ax.text(0.02, 0.96, f"({chr(97 + panel_index)})", transform=ax.transAxes, va="top", fontsize=12, bbox=dict(facecolor="white", edgecolor="none", alpha=0.8))
         ax.xaxis.label.set_size(14)
@@ -250,8 +265,10 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
         "relative_area_difference_pp": relative_reconstructed - relative_corrected,
     }
     numeric = pd.DataFrame(columns)
+
+    # I keep the main measured and NIFTy areas for every data set.
+    # For my fake data I dont use a CIF, becuase there is no crystal structure.
     columns = {
-    
         "Q_corr (1/A)": [f"{v:.4f}" for v in fitted_centers],
         "A_corr": [format_uncertainty(v, e) for v, e in zip(area_corrected, error_corrected)],
         "A_NIFTy": [format_uncertainty(v, e) for v, e in zip(area_reconstructed, error_reconstructed)],
@@ -259,6 +276,41 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
         "r_NIFTy (%)": [format_uncertainty(v, e) for v, e in zip(relative_reconstructed, relative_error_reconstructed)],
         "d_A (%)": [f"{0.0 if abs(v) < 0.005 else v:.2f}" if np.isfinite(v) else "--" for v in difference_pct],
     }
+    labels = None
+    if diffraction_type != "generated":
+        # Here I compare the measured peak Q with the CIF, but I dont print a Match column.
+        matches = match_reflections(fitted_centers, diffraction_type, windows)
+        labels = [item["hkl"] for item in matches]
+        ref_area = np.array([item["area_ref"] for item in matches], dtype=float)
+        valid = np.isfinite(ref_area)
+        ref_pct = np.full(len(centers), np.nan)
+        corrected_pct = np.full(len(centers), np.nan)
+        nifty_pct = np.full(len(centers), np.nan)
+        if valid.any() and ref_area[valid].sum() > 0:
+            ref_pct[valid] = 100 * ref_area[valid] / ref_area[valid].sum()
+            corrected_pct[valid] = 100 * area_corrected[valid] / area_corrected[valid].sum()
+            nifty_pct[valid] = 100 * area_reconstructed[valid] / area_reconstructed[valid].sum()
+
+        # I keep the Q differences in the CSV too, for checking which hkl is close.
+        numeric["phase_candidate"] = [item["phase"] for item in matches]
+        numeric["hkl_candidates"] = labels
+        numeric["q_reference_Ainv"] = [item["q_ref"] for item in matches]
+        numeric["delta_q_Ainv"] = [item["dq"] for item in matches]
+        numeric["reference_area_pct_matched"] = ref_pct
+        numeric["corrected_area_pct_matched"] = corrected_pct
+        numeric["nifty_area_pct_matched"] = nifty_pct
+        numeric["nifty_minus_reference_pp"] = nifty_pct - ref_pct
+        numeric["corrected_minus_reference_pp"] = corrected_pct - ref_pct
+        columns = {
+            "Phase": [item["phase"] for item in matches],
+            "hkl candidate": labels,
+            "Q_CIF (1/A)": [f"{v:.4f}" if np.isfinite(v) else "--" for v in numeric["q_reference_Ainv"]],
+            "dQ (1/A)": [f"{v:+.4f}" if np.isfinite(v) else "--" for v in numeric["delta_q_Ainv"]],
+            **columns,
+            "r_CIF* (%)": [f"{v:.2f}" if np.isfinite(v) else "--" for v in ref_pct],
+            "r_NIFTy* (%)": [f"{v:.2f}" if np.isfinite(v) else "--" for v in nifty_pct],
+            "d_NIFTy-CIF* (pp)": [f"{v:+.2f}" if np.isfinite(v) else "--" for v in nifty_pct - ref_pct],
+        }
     df_pub = pd.DataFrame(columns)
     # I use FullProf only for comparing the Anatoliy silicon results, not for the other cases.
     if case["label"] == "sa":
@@ -273,6 +325,10 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
     # This function dont save the outputs, I do that in main.py after the analysis.
     df_pub.attrs["title"] = f"{case['label']}: Gaussian peak areas"
     df_pub.attrs["selected_peak_numbers"] = list(peaks_to_show)
+    df_pub.attrs["peak_annotations"] = (
+        [(float(fitted_centers[n - 1]), labels[n - 1]) for n in peaks_to_show]
+        if labels is not None else []
+    )
     note = ("Q_corr is the fitted centre of the background-corrected observed peak, in inverse angstroms. "
             "A_corr and A_NIFTy are full Gaussian integrals with respect to Q, excluding the fitted constant baseline. "
             "Their units are arbitrary intensity units times inverse angstroms. Both fits use unweighted least squares. "
@@ -288,12 +344,22 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
     if case["label"] == "sa":
         note += " FP-bg gives the supplied relative areas after FullProf background removal in the same 11-peak order. Different reference profile shapes or finite integration windows can cause systematic differences from full Gaussian integrals."
     if diffraction_type == "generated":
-        note += " The generated profiles were Gaussian in two-theta; a Gaussian fit in Q is an approximation. Generator areas in degrees must be converted to Q-integrated reference areas before comparison."
+        # I only compare the known fake observations with NIFTy, no CIF is used here.
+        note += (" The generated profiles were Gaussian in two-theta, so fitting them "
+                 "as Gaussians in Q is an approximation. No CIF reference or hkl assignments "
+                 "are used for the generated data.")
+    else:
+        note += (" CIF reflection candidates are assigned by comparing Q positions; "
+                 "an hkl label is not a verified phase identification. "
+                 "r_CIF*, r_NIFTy* and d_NIFTy-CIF* are normalized over matched peaks only. "
+                 "The fixed salt reference assumes NaCl=1.00 g, MgCl2=0.42 g and KCl=0.59 g; "
+                 "it is not calibrated to the different mixture fractions. "
+                 "The reference doesnt include texture, absorption or instrumental effects.")
     note += f" Selected-peak panels, left to right: {list(peaks_to_show)}. Panel letters replace titles; identify the peaks in the manuscript caption."
     df_pub.attrs["numeric_results"] = numeric.to_dict(orient="list")
     df_pub.attrs["fit_results"] = {"corrected": measured_fits, "reconstructed": reconstructed_fits}
     df_pub.attrs["uncertainty_note"] = note
-    fig = plot_peak_regions(measured_fits, reconstructed_fits, peaks_to_show, xlabel)
+    fig = plot_peak_regions(measured_fits, reconstructed_fits, peaks_to_show, xlabel, peak_labels=labels)
     return df_pub, fig
 
 

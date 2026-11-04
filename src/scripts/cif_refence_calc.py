@@ -128,11 +128,14 @@ def canonical_hkl(hkl, rotations):
 
 def calculate_phase(filename, phase, wavelength, q_range, weight=1.0, neutron=False):
     metric, volume, atoms, operations = read_structure(filename, silicon=neutron)
-    expected = {"Si": {"Si": 8}, "NaCl": {"Na": 4, "Cl": 4}, "KCl": {"K": 4, "Cl": 4}, "MgCl2": {"Mg": 1, "Cl": 2}}
-    if dict(Counter(atom[0] for atom in atoms)) != expected[phase]:
-        if phase == "Si":
-            raise ValueError("Use the diamond-silicon CIF: Fd-3m, with 8 Si atoms in its conventional cell. Check the downloaded Si.cif and its Zenodo version.")
-        raise ValueError(f"Unexpected unit-cell contents for {phase}; check the CIF, including the Zenodo version.")
+    expected = {"NaCl": {"Na": 4, "Cl": 4}, "KCl": {"K": 4, "Cl": 4}, "MgCl2": {"Mg": 1, "Cl": 2}}
+    # I use the Si structure as it is given in my CIF, not only diamond silicon.
+    # For salts I still check the cell contents, so I dont mix up the phases.
+    if phase == "Si":
+        if not atoms or any(atom[0] != "Si" for atom in atoms):
+            raise ValueError("The silicon CIF must contain only Si atoms.")
+    elif dict(Counter(atom[0] for atom in atoms)) != expected[phase]:
+        raise ValueError(f"Unexpected unit-cell contents for {phase}; check the CIF.")
 
     inverse_metric = np.linalg.inv(metric)
     cell_mass = sum(ATOMIC_MASS[element] * occupancy for element, _, occupancy, _ in atoms)
@@ -198,24 +201,42 @@ def save_areas(filename, rows, notes):
     print(f"Saved {filename}: {len(rows)} lines, total = {sum(row['relative'] for row in rows):.8f}%")
 
 
-def main():
-    # showyourwork puts the Zenodo files in src/data, through paths.data
+def main(kind="all"):
+    # I calculate salts seperatly, so a wrong silicon CIF dont stop my X-ray results.
+    if kind not in ("all", "synchrotron", "neutron"):
+        raise ValueError("kind must be 'all', 'synchrotron' or 'neutron'.")
     folder = paths.data
-    silicon = calculate_phase(folder / "Si.cif", "Si", NEUTRON_WAVELENGTH, (1.9, 7.8), neutron=True)
-    if len(silicon) != 11:
-        raise ValueError(f"Expected 11 silicon lines, got {len(silicon)}. Check the silicon CIF.")
-    displacement_note = f"Si B_iso={SILICON_B} A^2, user-supplied override." if SILICON_B is not None else "Si displacement read from CIF; B_iso=8*pi^2*U_iso when U_iso is supplied."
-    silicon_notes = [f"Neutrons: wavelength={NEUTRON_WAVELENGTH} A. {displacement_note}", "Wavelength chosen to match NIFTy; the supplied Si CIF lists 1.54870 A.", "Normalized over the 11 lines in 1.9 <= Q <= 7.8 A^-1; neutron Lorentz factor included."]
-    save_areas(folder / "Si_reference_areas_Q.dat", silicon, silicon_notes)
+    silicon, mixture = [], []
 
-    mixture = []
-    files = {"NaCl": "2311042NaCl.cif", "MgCl2": "8103685MgCl.cif", "KCl": "9008651KCl.cif"}
-    for phase, filename in files.items():
-        weight = MASSES[phase] / sum(MASSES.values())
-        mixture.extend(calculate_phase(folder / filename, phase, XRAY_WAVELENGTH, (1.9, 8.6), weight=weight))
-    mixture.sort(key=lambda row: row["q"])
-    mixture_notes = [f"X-rays: wavelength={XRAY_WAVELENGTH} A; neutral-atom form factors; unpolarized powder Lorentz-polarization approximation.", f"Masses in g: {MASSES}; phase scale = mass_fraction / (unit_cell_mass * unit_cell_volume).", "Read site U_iso or B_iso when present; B_iso=8*pi^2*U_iso. Missing values assumed zero (NaCl, KCl in supplied files).", "MgCl2 x/y coordinates 0.3333/0.6667 restored to exact 1/3 and 2/3.", "Normalized over all calculated lines in 1.9 <= Q <= 8.6 A^-1, including weak lines.", "Phases kept separate; sum overlapping contributions in experimental windows and renormalize if selecting a subset."]
-    save_areas(folder / "salt_mixture_reference_areas_Q.dat", mixture, mixture_notes)
+    if kind in ("all", "neutron"):
+        silicon = calculate_phase(folder / "Si.cif", "Si", NEUTRON_WAVELENGTH,
+                                  (1.9, 7.8), neutron=True)
+        # I dont force 11 reflections here becuase the CIF structure decides this.
+        note = (f"Si B_iso={SILICON_B} A^2, user-supplied override."
+                if SILICON_B is not None else "Silicon displacement read from CIF.")
+        save_areas(folder / "Si_reference_areas_Q.dat", silicon, [
+            f"Neutrons: wavelength={NEUTRON_WAVELENGTH} A. {note}",
+            "Calculated from the supplied Si.cif: Fm-3m, a=3.34 A; NOT diamond silicon (Fd-3m).",
+            "Use these assignments only if this phase is really present in the neutron sample.",
+            f"Normalized over {len(silicon)} allowed reflections in 1.9 <= Q <= 7.8 A^-1.",
+        ])
+
+    if kind in ("all", "synchrotron"):
+        files = {"NaCl": "2311042NaCl.cif", "MgCl2": "8103685MgCl.cif",
+                 "KCl": "9008651KCl.cif"}
+        for phase, filename in files.items():
+            # I use the masses from my previous reference calculation.
+            # These weights might not be same for all my measured salt mixtures.
+            weight = MASSES[phase] / sum(MASSES.values())
+            mixture.extend(calculate_phase(folder / filename, phase,
+                                           XRAY_WAVELENGTH, (1.9, 8.6), weight=weight))
+        mixture.sort(key=lambda row: row["q"])
+        save_areas(folder / "salt_mixture_reference_areas_Q.dat", mixture, [
+            f"X-rays: wavelength={XRAY_WAVELENGTH} A; neutral-atom form factors.",
+            f"Assumed masses in g: {MASSES}.",
+            "Ideal powder approximation: no preferred orientation, absorption or instrumental corrections.",
+            "These are candidate reflection areas, not measured-scale calibrated intensities.",
+        ])
     return silicon, mixture
 
 
