@@ -34,7 +34,7 @@ datasets:
         2311042NaCl.cif: src/data/2311042NaCl.cif
         8103685MgCl.cif: src/data/8103685MgCl.cif
         9008651KCl.cif: src/data/9008651KCl.cif
-        Si.cif: src/data/Si.cif
+        Si_COD.cif: src/data/Si_COD.cif
         
 
    10.5072/zenodo.503509:
