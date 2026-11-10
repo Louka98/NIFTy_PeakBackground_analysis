@@ -90,8 +90,8 @@ def save_latex_table(df, filename):
 
     headings = {
         'Peak no.': 'Peak no.',
-        'Q_corr (1/A)': '$Q_{\\mathrm{corr}}$ (\\AA$^{-1}$)',
-        'A_corr': '$A_{\\mathrm{corr}}$',
+        'Q_obs (1/A)': '$Q_{\\mathrm{obs}}$ (\\AA$^{-1}$)',
+        'A_obs': '$A_{\\mathrm{obs}}$',
         'A_NIFTy': '$A_{\\mathrm{NIFTy}}$',
         'r_corr (%)': '$r_{\\mathrm{corr}}$ (\\%)',
         'r_NIFTy (%)': '$r_{\\mathrm{NIFTy}}$ (\\%)',
@@ -112,9 +112,12 @@ def save_latex_table(df, filename):
         'd_NIFTy-CIF* (pp)': '$\\Delta r_{\\mathrm{NIFTy-CIF}}^{*}$ (pp)',
     }
     lines = [r"\begin{tabular}{" + "r" * len(df.columns) + "}", r"\hline", " & ".join(headings[column] for column in df.columns) + r" \\", r"\hline"]
-    # I escape special signs in cell text but keep the formatted maths values.
+    # I put long hkl candidates on seperate lines, so the table dont overlap.
     def latex_cell(value):
         text = str(value)
+        if "\n" in text:
+            parts = [line.replace("&", r"\&").replace("%", r"\%").replace("_", r"\_") for line in text.split("\n")]
+            return r"\shortstack[l]{" + r" \\ ".join(parts) + "}"
         return text.replace("&", r"\&").replace("%", r"\%").replace("_", r"\_")
     lines.extend(" & ".join(latex_cell(value) for value in row) + r" \\" for row in df.itertuples(index=False, name=None))
     lines.extend([r"\hline", r"\end{tabular}"])
@@ -132,14 +135,25 @@ def plot_peak_regions(measured, reconstructed, selected, xlabel, peak_labels=Non
         if number not in measured:
             plt.close(fig)
             raise ValueError(f"Requested peak {number} is not available.")
-        for result, color, label in [(measured[number], colors[0], labels[0]), (reconstructed[number], colors[1], labels[1])]:
-            ax.errorbar(result["x"], result["y"], yerr=result["sigma"], fmt=".", color=color, alpha=0.55, label=label)
-            ax.plot(result["x"], result["fit"], color=color)
-        # Here I mark the possible hkl beside the peak, even if its a blend.
+        # I show measured error bars and NIFTy posterior band in each peak panel.
+        obs = measured[number]
+        peak = reconstructed[number]
+        ax.errorbar(obs["x"], obs["y"], yerr=obs["sigma"], fmt=".",
+                    color=colors[0], alpha=0.55, label=labels[0])
+        ax.plot(obs["x"], obs["fit"], color=colors[0])
+        ax.plot(peak["x"], peak["y"], ".", color=colors[1], alpha=0.55)
+        ax.plot(peak["x"], peak["fit"], color=colors[1], label=labels[1])
+        if peak["sigma"] is not None:
+            ax.fill_between(peak["x"], peak["y"] - peak["sigma"],
+                            peak["y"] + peak["sigma"], color=colors[1],
+                            alpha=0.22, label="NIFTy peak ± 1 s.u.")
+        # I dont add (a) and (b), I can add these later in Overleaf.
+        # I keep the peak number, and only add a CIF hkl for the standard silicon.
+        title = f"Peak {number}"
         if peak_labels is not None:
-            ax.set_title(f"Peak {number}: {peak_labels[number - 1]}", fontsize=10)
+            title += f": {peak_labels[number - 1]}"
+        ax.set_title(title, fontsize=10)
         ax.set(xlabel=xlabel, ylabel="Intensity (arb. units)")
-        ax.text(0.02, 0.96, f"({chr(97 + panel_index)})", transform=ax.transAxes, va="top", fontsize=12, bbox=dict(facecolor="white", edgecolor="none", alpha=0.8))
         ax.xaxis.label.set_size(14)
         ax.yaxis.label.set_size(14)
         ax.tick_params(labelsize=11)
@@ -269,16 +283,16 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
     # I keep the main measured and NIFTy areas for every data set.
     # For my fake data I dont use a CIF, becuase there is no crystal structure.
     columns = {
-        "Q_corr (1/A)": [f"{v:.4f}" for v in fitted_centers],
-        "A_corr": [format_uncertainty(v, e) for v, e in zip(area_corrected, error_corrected)],
+        "Q_obs (1/A)": [f"{v:.4f}" for v in fitted_centers],
+        "A_obs": [format_uncertainty(v, e) for v, e in zip(area_corrected, error_corrected)],
         "A_NIFTy": [format_uncertainty(v, e) for v, e in zip(area_reconstructed, error_reconstructed)],
         "r_corr (%)": [format_uncertainty(v, e) for v, e in zip(relative_corrected, relative_error_corrected)],
         "r_NIFTy (%)": [format_uncertainty(v, e) for v, e in zip(relative_reconstructed, relative_error_reconstructed)],
         "d_A (%)": [f"{0.0 if abs(v) < 0.005 else v:.2f}" if np.isfinite(v) else "--" for v in difference_pct],
     }
     labels = None
-    if diffraction_type != "generated":
-        # Here I compare the measured peak Q with the CIF, but I dont print a Match column.
+    if case["label"] == "sa" and diffraction_type == "neutron":
+        # I only use my CIF reference for the standard silicon sample now.
         matches = match_reflections(fitted_centers, diffraction_type, windows)
         labels = [item["hkl"] for item in matches]
         ref_area = np.array([item["area_ref"] for item in matches], dtype=float)
@@ -303,7 +317,7 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
         numeric["corrected_minus_reference_pp"] = corrected_pct - ref_pct
         columns = {
             "Phase": [item["phase"] for item in matches],
-            "hkl candidate": labels,
+            "hkl candidate": [label.replace("; ", "\n") for label in labels],
             "Q_CIF (1/A)": [f"{v:.4f}" if np.isfinite(v) else "--" for v in numeric["q_reference_Ainv"]],
             "dQ (1/A)": [f"{v:+.4f}" if np.isfinite(v) else "--" for v in numeric["delta_q_Ainv"]],
             **columns,
@@ -329,11 +343,11 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
         [(float(fitted_centers[n - 1]), labels[n - 1]) for n in peaks_to_show]
         if labels is not None else []
     )
-    note = ("Q_corr is the fitted centre of the background-corrected observed peak, in inverse angstroms. "
-            "A_corr and A_NIFTy are full Gaussian integrals with respect to Q, excluding the fitted constant baseline. "
+    note = ("Q_obs is the fitted centre of the background-corrected observed peak, in inverse angstroms. "
+            "A_obs and A_NIFTy are full Gaussian integrals with respect to Q, excluding the fitted constant baseline. "
             "Their units are arbitrary intensity units times inverse angstroms. Both fits use unweighted least squares. "
             f"Relative areas r = 100 A / sum(A) are normalized separately over the same {len(centers)} peaks. "
-            "d_A = 100 (A_NIFTy - A_corr) / A_corr is a signed percentage difference, not an error against ground truth. "
+            "d_A = 100 (A_NIFTy - A_obs) / A_obs is a signed percentage difference, not an error against ground truth. "
             "Parentheses give standard uncertainties in the last displayed digits. Relative-area uncertainties are in percentage points. "
             f"Area uncertainties use {draws} Gaussian marginal-error perturbations and refitting, conditional on the fixed background. "
             "They omit correlations between bins, uncertainty in the background and cross-covariance between observed and reconstructed areas; they are not full posterior uncertainties. "
@@ -344,18 +358,16 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
     if case["label"] == "sa":
         note += " FP-bg gives the supplied relative areas after FullProf background removal in the same 11-peak order. Different reference profile shapes or finite integration windows can cause systematic differences from full Gaussian integrals."
     if diffraction_type == "generated":
-        # I only compare the known fake observations with NIFTy, no CIF is used here.
-        note += (" The generated profiles were Gaussian in two-theta, so fitting them "
-                 "as Gaussians in Q is an approximation. No CIF reference or hkl assignments "
-                 "are used for the generated data.")
+        # I dont use CIF for the generated peaks, as there is no crystal here.
+        note += " The generated Gaussian peaks were defined in two-theta, so fitting them in Q is approximate."
+    elif case["label"] == "sa":
+        note += (" CIF candidates are based on Q only, not confirmed phase identifications. "
+                 "The reference percentages are normalized over the matched reflections. "
+                 "Their interpretation depends on the assumed crystallographic intensity model.")
     else:
-        note += (" CIF reflection candidates are assigned by comparing Q positions; "
-                 "an hkl label is not a verified phase identification. "
-                 "r_CIF*, r_NIFTy* and d_NIFTy-CIF* are normalized over matched peaks only. "
-                 "The fixed salt reference assumes NaCl=1.00 g, MgCl2=0.42 g and KCl=0.59 g; "
-                 "it is not calibrated to the different mixture fractions. "
-                 "The reference doesnt include texture, absorption or instrumental effects.")
-    note += f" Selected-peak panels, left to right: {list(peaks_to_show)}. Panel letters replace titles; identify the peaks in the manuscript caption."
+        # I keep one observed Q and dont add CIF comparison for the other patterns.
+        note += " No CIF peak assignments or theoretical intensity comparisons are used here."
+    note += f" Selected-peak panels, left to right: {list(peaks_to_show)}. There are no subplot letters; I can add them later in Overleaf."
     df_pub.attrs["numeric_results"] = numeric.to_dict(orient="list")
     df_pub.attrs["fit_results"] = {"corrected": measured_fits, "reconstructed": reconstructed_fits}
     df_pub.attrs["uncertainty_note"] = note
@@ -370,8 +382,9 @@ def save_table_image(df, filename, title=None):
 
     filename = Path(filename)
     filename.parent.mkdir(parents=True, exist_ok=True)
-    fig_width = max(9, 1.7 * len(df.columns))
-    fig_height = max(2.5, 0.48 * (len(df) + 2))
+    fig_width = max(12, 1.6 * len(df.columns) + 3)
+    lines_per_row = max(str(value).count("\n") + 1 for value in df.astype(str).to_numpy().ravel())
+    fig_height = max(3, 0.45 * (len(df) + 2) + 0.20 * len(df) * (lines_per_row - 1))
     fig, ax = plt.subplots(figsize=(fig_width, fig_height))
     ax.axis("off")
     if title:
@@ -382,6 +395,15 @@ def save_table_image(df, filename, title=None):
         loc="center",
         cellLoc="center",
     )
+    # I give the hkl column some more space for the long reflection names.
+    if "hkl candidate" in df.columns:
+        index = df.columns.get_loc("hkl candidate")
+        widths = [2.3 if i == index else 1.0 for i in range(len(df.columns))]
+        widths = np.array(widths) / sum(widths)
+        for (row, col), cell in table.get_celld().items():
+            cell.set_width(float(widths[col]))
+            if row:
+                cell.set_height(cell.get_height() * max(1, str(df.iloc[row - 1, col]).count("\n") + 1) * 1.1)
     table.auto_set_font_size(False)
     table.set_fontsize(9)
     table.scale(1, 1.3)

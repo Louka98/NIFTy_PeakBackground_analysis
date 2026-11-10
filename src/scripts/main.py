@@ -101,12 +101,56 @@ def load_inference(npz_name, measured_name, wavelength, delimiter=None, skiprows
 
 
 
+def load_synchrotron_npz(case):
+    # I read the observed pattern and thier errors from the measured file.
+    # The new npz contain my NIFTy peak, background, and posterior uncertainties.
+    folder = data_folder / synchrotron_data_folder
+    original = np.loadtxt(folder / case["measured_file"])
+    q_file = np.loadtxt(folder / case["q_file"])
+    q = q_file if q_file.ndim == 1 else q_file[:, 0]
+    data = {
+        "q": np.asarray(q, dtype=float),
+        "measured": original[:, 1],
+        "measured_uncertainty": original[:, 2],
+    }
+    filename = data_folder / case["npz_file"]
+    with np.load(filename) as saved:
+        # I check the grid so I dont mix two different diffraction patterns.
+        if "data_x" in saved and (
+            saved["data_x"].shape != original[:, 0].shape or
+            not np.allclose(saved["data_x"], original[:, 0], rtol=0, atol=5.1e-4)
+        ):
+            raise ValueError(f"{filename}: diffraction angle grid does not match the measured file")
+
+        peak_key = "peak_mean_rate" if "peak_mean_rate" in saved else "posterior_mean_rate"
+        std_key = "peak_std_rate" if "peak_std_rate" in saved else "posterior_std_rate"
+        needed = [peak_key, std_key, "background_mean_rate", "background_std_rate"]
+        missing = [key for key in needed if key not in saved]
+        if missing:
+            raise ValueError(f"{filename}: missing {missing}. Available arrays: {saved.files}")
+
+        for key, field in [
+            (peak_key, "denoised"),
+            (std_key, "fitted_uncertainty"),
+            ("background_mean_rate", "background"),
+            ("background_std_rate", "background_uncertainty"),
+        ]:
+            data[field] = np.asarray(saved[key], dtype=float)
+            if data[field].shape != data["q"].shape:
+                raise ValueError(f"{filename}: {key} has a different number of points")
+        data["total_uncertainty"] = (
+            np.asarray(saved["total_std_rate"], dtype=float)
+            if "total_std_rate" in saved else None
+        )
+    return data
+
+
 def run_case(case, kind, output_folder, review_items):
     # Here I make the plots only for NIFTy, I dont compare to other softwares here.
     # I keep the measured signal and the fitted peak data for the same pattern.
     print(f"[{kind}: {case['label']}] Reading data and fitting peaks...", flush=True)
     folder = synchrotron_data_folder if kind == "synchrotron" else None
-    data = load_case_data(case, folder, kind) if kind == "synchrotron" else case
+    data = load_synchrotron_npz(case) if kind == "synchrotron" else case
 
     table, peak_figure = analyze_signal(
         case={**data, **case},
@@ -170,15 +214,17 @@ def run_case(case, kind, output_folder, review_items):
 synchrotron_cases = [
     {
         "label": "1090",
+        "npz_file": "inference_results_synchrotron_1090.npz",
         "q_file": "q1090.dat",
         "measured_file": "10S1+90Background.integrated.subtracted_bkg.corr.2th.xye",
         "denoised_file": "Denoised_data_10salts_90background.dat",
         "background_file": "background_mean1090.dat",
         "fitted_uncertainty_file": "I_U1090.dat",
-        "peaks_to_show": [1, 6],
+        "peaks_to_show": [1, 13],
     },
     {
         "label": "2080",
+        "npz_file": "inference_results_synchrotron_2080.npz",
         "q_file": "q2080.dat",
         "measured_file": "20S1+80Background.integrated.subtracted_bkg.corr.2th.xye",
         "denoised_file": "Denoised_data_20salts_80background.dat",
@@ -188,6 +234,7 @@ synchrotron_cases = [
     },
     {
         "label": "5050",
+        "npz_file": "inference_results_synchrotron_5050.npz",
         "q_file": "q5050.dat",
         "measured_file": "50S1+50Background.integrated.subtracted_bkg.corr.2th.xye",
         "denoised_file": "Denoised_data_50salts_50background.dat",
@@ -197,6 +244,7 @@ synchrotron_cases = [
     },
     {
         "label": "8020",
+        "npz_file": "inference_results_synchrotron_8020.npz",
         "q_file": "q8020.dat",
         "measured_file": "80S1+20Background.integrated.subtracted_bkg.corr.2th.xye",
         "denoised_file": "Denoised_data_80salts_20background.dat",

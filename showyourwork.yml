@@ -25,11 +25,8 @@ dag:
 
 # Externally-hosted datasets, e.g. on Zenodo
 datasets:
-  # 10.5281/zenodo.6468327:
-  #   contents:
-  #     TOI640b.json: src/data/TOI640b.json
 
-   10.5072/zenodo.632840:
+   10.5072/zenodo.632840: #cif FILES
       contents:
         2311042NaCl.cif: src/data/2311042NaCl.cif
         8103685MgCl.cif: src/data/8103685MgCl.cif
@@ -37,15 +34,23 @@ datasets:
         Si_COD.cif: src/data/Si_COD.cif
         
 
-   10.5072/zenodo.503509:
+  #  10.5072/zenodo.503509:
+  #     contents:
+  #       synchrotron_results.zip: src/data/synchrotron_results.zip
+   10.5072/zenodo.638733: #HXRD data:
       contents:
-        synchrotron_results.zip: src/data/synchrotron_results.zip
+          inference_results_synchrotron_1090.npz: src/data/inference_results_synchrotron_1090.npz
+          inference_results_synchrotron_2080.npz: src/data/inference_results_synchrotron_2080.npz
+          inference_results_synchrotron_5050.npz: src/data/inference_results_synchrotron_5050.npz
+          inference_results_synchrotron_8020.npz: src/data/inference_results_synchrotron_8020.npz
+          
+
 
   #  10.5072/zenodo.626600:
   #     contents:
   #       neutron_results.zip: src/data/neutron_results.zip
 
-   10.5072/zenodo.629721:
+   10.5072/zenodo.629721: #These are the neutron diffraction patterns:
       contents:   
         Silicon_augmented.npz: src/data/Silicon_augmented.npz
         Silicon_anatoliy.npz: src/data/Silicon_anatoliy.npz
@@ -58,7 +63,7 @@ datasets:
 
 
 
-   10.5072/zenodo.627043:
+   10.5072/zenodo.627043: #GSAS files of background
       contents:
         bckg1090.txt: src/data/bckg1090.txt
         bckg2080.txt: src/data/bckg2080.txt
@@ -75,7 +80,6 @@ dependencies:
     - src/scripts/data_io.py
     - src/scripts/plots.py
     - src/scripts/peak_analysis.py
-    - src/data/synchrotron_results.zip
     - src/data/Silicon_anatoliy.npz
     - src/data/Silicon_augmented.npz
     - src/data/Avg_silicon_McStas.npz
@@ -89,13 +93,17 @@ dependencies:
     - src/data/8103685MgCl.cif
     - src/data/9008651KCl.cif
     - src/data/Si_COD.cif
+    - src/data/inference_results_synchrotron_1090.npz
+    - src/data/inference_results_synchrotron_2080.npz
+    - src/data/inference_results_synchrotron_5050.npz
+    - src/data/inference_results_synchrotron_8020.npz
+    
   src/scripts/NIFTy_GSASII_main.py:
     - src/scripts/main.py
     - src/scripts/NIFTy_GSASII_analysis.py
     - src/scripts/data_io.py
     - src/scripts/peak_analysis.py
     - src/scripts/plots.py
-    - src/data/synchrotron_results.zip
     - src/data/Silicon_anatoliy.npz
     - src/data/Silicon_augmented.npz
     - src/data/SiliconStandard.dat
@@ -106,6 +114,10 @@ dependencies:
     - src/data/bckg8020.txt
     - src/data/gsas_augmented_silicon.txt
     - src/data/gsas_strandard_silicon.txt
+    - src/data/inference_results_synchrotron_1090.npz
+    - src/data/inference_results_synchrotron_2080.npz
+    - src/data/inference_results_synchrotron_5050.npz
+    - src/data/inference_results_synchrotron_8020.npz
 
 
 

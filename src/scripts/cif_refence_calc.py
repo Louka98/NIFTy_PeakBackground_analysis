@@ -7,15 +7,19 @@ import shlex
 import numpy as np
 import paths
 
-# I keep same wavelengths as in my NIFTy analysis, in angstrom
+#same wavelengths as in NIFTy analysis in AA
 NEUTRON_WAVELENGTH = 1.5485
 XRAY_WAVELENGTH = 0.165
-SILICON_B = 0.11548  # My supplied B_iso, in A^2; use None to read it from the CIF
-MASSES = {"NaCl": 1.00, "MgCl2": 0.42, "KCl": 0.59}  # gram
+##-##
+
+
+SILICON_B = 0.11548  # B_iso in AA 
+MASSES = {"NaCl": 1.00, "MgCl2": 0.42, "KCl": 0.59}  # weights in gram
+
 
 # These are the neutral-atom X-ray coefficients from GSAS-II atmdata.py
 # f = sum(a * exp(-b*s*s)) + c, where s = Q / (4*pi)
-FORM_FACTORS = {
+FORM_FACTORS = { #atomic scattering faéctors: descibe how strongly each atom scatters x-rays as a f(Q)
     "Na": ([4.7626, 3.1736, 1.2674, 1.1128], [3.285, 8.8422, 0.3136, 129.424], 0.676),
     "Mg": ([5.4204, 2.1735, 1.2269, 2.3073], [2.8275, 79.2611, 0.3808, 7.1937], 0.8584),
     "Cl": ([11.4604, 7.1964, 6.2556, 1.6455], [0.0104, 1.1662, 18.5194, 47.7784], -9.5574),
