@@ -12,6 +12,8 @@
 \usepackage{comment}
 \usepackage{float}
 \usepackage{placeins}
+\usepackage{booktabs}
+\usepackage{makecell}
 \raggedbottom % try this to control fig floating?
 
 \newcommand{\rt}[1]{\textcolor{red}{#1}}
@@ -359,35 +361,49 @@ For both weak and strong reflections, the reconstructed peaks remain centered at
 
 
 
-
-
-\begin{figure}
+\begin{figure*}[t]
 \script{main.py}
 \centering
-
-\textbf{(a)}\\[-1mm]
-\includegraphics[width=0.95\linewidth,height=0.34\textheight,keepaspectratio]{figures/synchrotron/1090_final.pdf}
-
-\vspace{2mm}
-
-\textbf{(b)}\\[-1mm]
-\includegraphics[width=0.95\linewidth,height=0.34\textheight,keepaspectratio]{figures/neutron/sa_final.pdf}
-
-\textbf{(c)}\\[-1mm]
-\includegraphics[width=0.95\linewidth,height=0.34\textheight,keepaspectratio]{figures/genData/genData_final.pdf} 
-
+\includegraphics[
+    width=0.95\textwidth
+]{figures/synchrotron/1090_final.pdf}
 
 \caption{
-Representative Information Field Theory reconstructions.
-(a) Synchrotron X-ray diffraction dataset.
-(b) Neutron diffraction dataset.
-(c) Randomly generated gaussian peaks.
-\rt{Increase labels font.}
+NIFTy reconstruction of the synchrotron
+X-ray diffraction dataset.
 }
-\label{fig:representative_reconstruction}
-\end{figure}
+\label{fig:synchrotron_reconstruction}
+\end{figure*}
 
 
+% Neutron
+\begin{figure*}[t]
+\centering
+\includegraphics[
+    width=0.95\textwidth
+]{figures/neutron/sa_final.pdf}
+
+\caption{
+NIFTy reconstruction of the neutron
+diffraction dataset.
+}
+\label{fig:neutron_reconstruction}
+\end{figure*}
+
+
+% Generated data
+\begin{figure*}[t]
+\centering
+\includegraphics[
+    width=0.95\textwidth
+]{figures/genData/genData_final.pdf}
+
+\caption{
+NIFTy reconstruction of the generated
+Gaussian diffraction peaks.
+}
+\label{fig:generated_reconstruction}
+\end{figure*}
 
 
 
@@ -397,14 +413,17 @@ Representative Information Field Theory reconstructions.
 
 \textbf{(a)}\\[-0.3mm]
 
-\includegraphics[width=0.5\linewidth,height=0.5\textheight,keepaspectratio]{figures/synchrotron/1090_peak_validation.pdf}
-\vspace{2mm}
+\includegraphics[width=0.95\textwidth]
+{figures/synchrotron/1090_peak_validation.pdf}
+
+\vspace{3mm}
 
 \textbf{(b)}\\[-0.3mm]
 
-\includegraphics[width=0.5\linewidth, height=0.5\textheight, keepaspectratio]{figures/neutron/sa_peak_validation.pdf}
+\includegraphics[width=0.95\textwidth]
+{figures/neutron/s_peak_validation.pdf}
 \caption{
-A zoom into single peaks from synchrotron, neutron diffraction data }
+Selected diffraction peaks from synchrotron and neutron diffraction measurements}
 \label{fig:peak_validation}
 \end{figure*}
 
@@ -436,27 +455,37 @@ A similar pattern was observed for the neutron diffraction dataset summarized in
 \caption{Peak-area validation statistics for the representative synchrotron dataset.}
 \label{tab:xray_validation}
 \small
-\begin{tabular}{lllll}
-\toprule
- $q (\AA^{-1})$ & $A_{\mathrm{meas}} \pm \sigma$ & $A_{\mathrm{rec}} \pm \sigma$ & $\Delta \pm \sigma$ & $z$ \\
-\midrule
-$1.9$ & $1.12 \pm 0.21$ & $1.126 \pm 0.028$ & $0.01 \pm 0.21$ & $0.03$\\
- $2.2$ & $0.46 \pm 0.05$ & $0.47 \pm 0.03$ & $0.01 \pm 0.06$ & $0.13$\\
- $3.2$ & $0.30 \pm 0.03$ & $0.285 \pm 0.019$ & $0.02 \pm 0.04$ & $-0.43$\\
-$3.3$ & $0.123 \pm 0.026$ & $0.172 \pm 0.008$ & $0.049 \pm 0.027$ & $1.79$\\
- $3.9$ & $0.83 \pm 0.05$ & $0.816 \pm 0.008$ & $0.01 \pm 0.05$ & $-0.22$\\
- $4.8$ & $0.020 \pm 0.021$ & $0.020 \pm 0.005$ & $0.000 \pm 0.021$ & $-0.02$\\
- $5.0$ & $1.12 \pm 0.05$ & $1.120 \pm 0.011$ & $0.00 \pm 0.05$ & $0.00$\\
- $5.5$ & $0.674 \pm 0.023$ & $0.671 \pm 0.015$ & $0.003 \pm 0.027$ & $-0.12$\\
- $5.8$ & $0.133 \pm 0.016$ & $0.151 \pm 0.010$ & $0.018 \pm 0.019$ & $0.94$\\
- $6.3$ & $0.019 \pm 0.016$ & $0.024 \pm 0.004$ & $0.005 \pm 0.016$ & $0.31$\\
- $6.7$ & $0.166 \pm 0.017$ & $0.222 \pm 0.010$ & $0.056 \pm 0.019$ & $2.93$\\
- $7.7$ & $0.083 \pm 0.022$ & $0.070 \pm 0.008$ & $0.013 \pm 0.024$ & $-0.55$\\
- $8.0$ & $0.078 \pm 0.028$ & $0.086 \pm 0.011$ & $0.01 \pm 0.03$ & $0.26$\\
- $8.6$ & $0.37 \pm 0.03$ & $0.431 \pm 0.019$ & $0.06 \pm 0.04$ & $1.53$\\
-\bottomrule
-
+\begin{tabular}{rrrrrrr}
+\hline
+$hkl$ candidate & $Q_{\mathrm{obs}}$ (\AA$^{-1}$) & $A_{\mathrm{obs}}$ & $A_{\mathrm{NIFTy}}$ & $r_{\mathrm{corr}}$ (\%) & $r_{\mathrm{NIFTy}}$ (\%) & $d_A$ (\%) \\
+\hline
+NaCl(1,1,1) & 1.9321 & 1.24(27) & 1.2438(29) & 15.2(28) & 15.251(66) & -0.03 \\
+KCl(2,0,0) & 2.0149 & 0.203(30) & 0.2018(68) & 2.49(37) & 2.474(81) & -0.75 \\
+unmatched & 2.0736 & 0.192(34) & 0.1894(72) & 2.35(41) & 2.322(87) & -1.55 \\
+NaCl(2,0,0) & 2.2312 & 0.690(45) & 0.6898(55) & 8.43(59) & 8.458(69) & 0.03 \\
+NaCl(2,2,0) & 3.1540 & 0.440(22) & 0.4396(94) & 5.38(33) & 5.39(11) & -0.18 \\
+KCl(3,1,1) & 3.2919 & 0.241(15) & 0.2381(77) & 2.94(21) & 2.920(92) & -1.01 \\
+NaCl(3,1,1) & 3.7001 & 0.132(15) & 0.1298(81) & 1.62(19) & 1.592(97) & -1.72 \\
+NaCl(2,2,2) & 3.8646 & 0.943(65) & 0.9427(54) & 11.53(81) & 11.560(74) & -0.08 \\
+\shortstack[l]{KCl(4,2,0) \\ NaCl(4,0,0)} & 4.4621 & 0.121(15) & 0.1187(74) & 1.48(19) & 1.455(90) & -1.65 \\
+NaCl(3,3,1) & 4.8629 & 0.101(11) & 0.0992(64) & 1.24(13) & 1.217(77) & -1.88 \\
+NaCl(4,2,0) & 4.9882 & 1.146(71) & 1.145(12) & 14.01(89) & 14.05(13) & -0.02 \\
+\shortstack[l]{MgCl2(1,1,4) \\ NaCl(4,2,2)} & 5.4643 & 0.664(19) & 0.6632(71) & 8.12(36) & 8.132(86) & -0.09 \\
+NaCl(5,1,1 / 3,3,3) & 5.7946 & 0.226(11) & 0.2250(51) & 2.76(16) & 2.759(61) & -0.39 \\
+\shortstack[l]{KCl(6,2,0) \\ NaCl(4,4,0) \\ MgCl2(1,1,5)} & 6.3146 & 0.0233(47) & 0.0214(36) & 0.285(58) & 0.263(44) & -8.24 \\
+NaCl(5,3,1) & 6.6002 & 0.152(14) & 0.1502(76) & 1.86(18) & 1.841(91) & -1.52 \\
+NaCl(6,0,0 / 4,4,2) & 6.6942 & 0.361(13) & 0.3608(43) & 4.41(22) & 4.424(53) & -0.09 \\
+NaCl(6,2,0) & 7.0524 & 0.127(11) & 0.1248(80) & 1.55(14) & 1.531(97) & -1.78 \\
+NaCl(4,4,4) & 7.7275 & 0.394(21) & 0.3935(47) & 4.82(30) & 4.825(58) & -0.23 \\
+MgCl2(4,0,0) & 7.9621 & 0.177(19) & 0.1759(52) & 2.16(24) & 2.157(63) & -0.58 \\
+MgCl2(4,0,1 / 4,0,-1) & 8.0391 & 0.112(17) & 0.1137(68) & 1.37(21) & 1.394(83) & 1.19 \\
+MgCl2(4,0,3 / 4,0,-3) & 8.5673 & 0.488(19) & 0.4884(70) & 5.97(31) & 5.988(83) & -0.02 \\
+\hline
 \end{tabular}
+
+
+
+
 
 \end{table}
 
@@ -496,34 +525,22 @@ $14$ & $8.57$ & $0.38 \pm 0.07$ & $0.46 \pm 0.04$ & $5 \pm 17$ & $7.9 \pm 2.2$ &
 
 %%%%%NEUTRON
 
-\begin{table}[!t]
+\begin{table*}[!t]
 \centering
-\caption{Peak-area validation statistics for the representative neutron dataset (Si) shown in Fig.~\ref{fig:representative_reconstruction}b.
-\rt{Isn't it better to normalize on total area?}}
-\label{tab:neutron_validation}
+
+\caption{
+Peak-area validation statistics for the
+representative synchrotron dataset.
+}
+\label{tab:peak_areas}
+
 \small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
 
-\begin{tabular}{lllll}
-%\variable{figures/neutron/sa_peak_areas.tex}
-\toprule
- $q (\AA^{-1})$ & $A_{\mathrm{meas}} \pm \sigma$ & $A_{\mathrm{rec}} \pm \sigma$ & $\Delta \pm \sigma$ & $z$ \\
-\midrule
- $2.0$ & $236.8 \pm 1.9$ & $236.5 \pm 1.4$ & $0.2 \pm 2.4$ & $-0.10$ \\
- $3.3$ & $237.5 \pm 1.1$ & $237.5 \pm 1.4$ & $0.0 \pm 1.8$ & $0.02$ \\
- $3.8$ & $172.8 \pm 1.0$ & $172.7 \pm 2.0$ & $0.1 \pm 2.3$ & $-0.06$ \\
- $4.6$ & $65.4 \pm 0.8$ & $65.4 \pm 1.7$ & $0.0 \pm 1.8$ & $0.02$ \\
- $5.0$ & $110.0 \pm 0.8$ & $109.9 \pm 2.3$ & $0.0 \pm 2.5$ & $-0.01$ \\
- $5.7$ & $158.1 \pm 0.9$ & $157.9 \pm 0.8$ & $0.2 \pm 1.2$ & $-0.18$ \\
- $6.0$ & $97.1 \pm 0.8$ & $97.0 \pm 1.4$ & $0.1 \pm 1.6$ & $-0.07$ \\
- $6.5$ & $59.1 \pm 0.7$ & $59.2 \pm 1.3$ & $0.1 \pm 1.5$ & $0.05$ \\
- $6.8$ & $90.1 \pm 0.7$ & $90.2 \pm 0.8$ & $0.0 \pm 1.0$ & $0.03$ \\
- $7.3$ & $97.1 \pm 0.7$ & $97.0 \pm 0.7$ & $0.1 \pm 1.0$ & $-0.10$ \\
- $7.6$ & $39.9 \pm 0.8$ & $39.8 \pm 1.0$ & $0.1 \pm 1.2$ & $-0.08$ \\
-\bottomrule
-\end{tabular}
+\input{figures/synchrotron/1090_peak_areas}
 
-
-\end{table}
+\end{table*}
 
 \begin{table}[!t]
     \centering
