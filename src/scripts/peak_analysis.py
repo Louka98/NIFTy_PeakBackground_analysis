@@ -139,16 +139,33 @@ def save_latex_table(df, filename):
         'r_CIF* (%)': '$r_{\\mathrm{CIF}}^{*}$ (\\%)',
         'd_NIFTy-CIF* (pp)': '$\\Delta r_{\\mathrm{NIFTy-CIF}}^{*}$ (pp)',
     }
-    lines = [r"\begin{tabular}{" + "r" * len(df.columns) + "}", r"\hline", " & ".join(headings[column] for column in df.columns) + r" \\", r"\hline"]
-    # Long hkl labels go on separate lines.
+    # A bit more space makes the table easier to read in the paper.
+    alignment = "".join("l" if col in ("hkl candidate", "Phase") else "r" for col in df.columns)
+    lines = [
+        r"\begingroup",
+        r"\setlength{\tabcolsep}{4pt}",
+        r"\renewcommand{\arraystretch}{1.20}",
+        r"\begin{tabular}{@{}" + alignment + r"@{}}",
+        r"\toprule",
+        " & ".join(headings[column] for column in df.columns) + r" \\",
+        r"\midrule",
+    ]
+
+    # Keep all the hkl candidates and separate them clearly.
     def latex_cell(value):
         text = str(value)
+        def escape_cell(part):
+            return part.replace("&", r"\&").replace("%", r"\%").replace("_", r"\_")
         if "\n" in text:
-            parts = [line.replace("&", r"\&").replace("%", r"\%").replace("_", r"\_") for line in text.split("\n")]
-            return r"\shortstack[l]{" + r" \\ ".join(parts) + "}"
-        return text.replace("&", r"\&").replace("%", r"\%").replace("_", r"\_")
-    lines.extend(" & ".join(latex_cell(value) for value in row) + r" \\" for row in df.itertuples(index=False, name=None))
-    lines.extend([r"\hline", r"\end{tabular}"])
+            parts = [escape_cell(part) for part in text.split("\n")]
+            return r"\makecell[tl]{" + r" \\[1.8pt] ".join(parts) + "}"
+        return escape_cell(text)
+
+    for i, row in enumerate(df.itertuples(index=False, name=None)):
+        lines.append(" & ".join(latex_cell(value) for value in row) + r" \\")
+        if i < len(df) - 1:
+            lines.append(r"\addlinespace[2pt]")
+    lines.extend([r"\bottomrule", r"\end{tabular}", r"\endgroup"])
     Path(filename).parent.mkdir(parents=True, exist_ok=True)
     Path(filename).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -158,38 +175,54 @@ def plot_peak_regions(measured, reconstructed, selected, xlabel, peak_labels=Non
     selected = list(selected)
     if not selected:
         raise ValueError("peaks_to_show must contain at least one peak number.")
-    fig, axes = plt.subplots(1, len(selected), figsize=(5.5 * len(selected), 4.6), squeeze=False)
-    for panel_index, (ax, number) in enumerate(zip(axes[0], selected)):
+
+    # Make the panels at the size used in the paper.
+    n = len(selected)
+    fig, axes = plt.subplots(1, n, figsize=(3.65 * n, 3.25), squeeze=False)
+    legend_handles = None
+
+    for ax, number in zip(axes[0], selected):
         if number not in measured:
             plt.close(fig)
             raise ValueError(f"Requested peak {number} is not available.")
-        # Show measurement errors and the NIFTy band.
         obs = measured[number]
         peak = reconstructed[number]
-        ax.errorbar(obs["x"], obs["y"], yerr=obs["sigma"], fmt=".",
-                    color=colors[0], alpha=0.55, label=labels[0])
-        ax.plot(obs["x"], obs["fit"], color=colors[0])
-        ax.plot(peak["x"], peak["y"], ".", color=colors[1], alpha=0.55)
-        ax.plot(peak["x"], peak["fit"], color=colors[1], label=labels[1])
+
+        points = ax.errorbar(
+            obs["x"], obs["y"], yerr=obs["sigma"], fmt=".",
+            markersize=3.5, elinewidth=0.8, capsize=0,
+            color=colors[0], alpha=0.7, label=labels[0]
+        )
+        ax.plot(obs["x"], obs["fit"], color=colors[0], linewidth=1.5)
+        ax.plot(peak["x"], peak["fit"], color=colors[1], linewidth=1.8, label=labels[1])
         if peak["sigma"] is not None:
-            ax.fill_between(peak["x"], peak["y"] - peak["sigma"],
-                            peak["y"] + peak["sigma"], color=colors[1],
-                            alpha=0.22, label="NIFTy peak ± 1 s.u.")
-        # No panel letters, these can be added in Overleaf.
-        # CIF labels are tentative.
+            band = ax.fill_between(
+                peak["x"], peak["y"] - peak["sigma"],
+                peak["y"] + peak["sigma"], color=colors[1],
+                alpha=0.2, label="NIFTy peak ± 1 s.u."
+            )
+
+        # Keep the hkl labels, but put long ones on a second line.
         title = f"Peak {number}"
         if peak_labels is not None:
-            title += f": {peak_labels[number - 1]}"
-        ax.set_title(title, fontsize=10)
-        ax.set(xlabel=xlabel, ylabel="Intensity (arb. units)")
-        ax.xaxis.label.set_size(14)
-        ax.yaxis.label.set_size(14)
-        ax.tick_params(labelsize=11)
+            hkl = str(peak_labels[number - 1]).replace("; ", "\n")
+            title += f"\n{hkl}"
+        ax.set_title(title, fontsize=10, pad=7)
+        ax.set_xlabel(xlabel, fontsize=11, labelpad=3)
+        ax.set_ylabel("Intensity (arb. units)", fontsize=10, labelpad=3)
+        ax.tick_params(axis="both", labelsize=10, pad=2)
         ax.spines[["top", "right"]].set_visible(False)
-    handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=2, fontsize=10, frameon=False)
-    fig.subplots_adjust(bottom=0.24, wspace=0.32)
-    fig.tight_layout(rect=(0, 0.12, 1, 1))
+
+    # One shared legend, without covering either peak.
+    handles, legend_text = axes[0, 0].get_legend_handles_labels()
+    by_name = dict(zip(legend_text, handles))
+    legend_names = [labels[0], labels[1], "NIFTy peak ± 1 s.u."]
+    legend_names = [name for name in legend_names if name in by_name]
+    fig.legend([by_name[name] for name in legend_names], legend_names,
+               loc="lower center", bbox_to_anchor=(0.5, 0.02),
+               ncol=len(legend_names), fontsize=9, frameon=False,
+               columnspacing=1.0, handlelength=1.5)
+    fig.subplots_adjust(left=0.09, right=0.99, bottom=0.28, top=0.77, wspace=0.36)
     return fig
 
 

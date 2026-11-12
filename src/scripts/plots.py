@@ -158,7 +158,7 @@ def make_plot(label, q, measured, denoised, uncertainty, background, output_fold
         legend2=dict(x=1.01, y=0.54, xanchor="left", yanchor="top", font=dict(size=12)),
         legend3=dict(x=1.01, y=0.12, xanchor="left", yanchor="top", font=dict(size=12)),
     )
-    fig.update_layout(title=dict(text=pattern_title(label), x=0.5, y=0.99))
+    #fig.update_layout(title=dict(text=pattern_title(label), x=0.5, y=0.99))
     fig.update_xaxes(title_text="Q (Å⁻¹)", row=3, col=1)
     fig.update_yaxes(title_text="Residual (arb. units)", row=3, col=1)
 
