@@ -25,8 +25,7 @@ neutron_output_folder = paths.figures / "neutron"
 
 genData_output_folder = paths.figures / "genData"
 
-# I keep my checking images outside the tex folder, so Overleaf dont get them.
-# This folder is inside my project and I can push it to GitHub if I want.
+
 review_folder = paths.root / "review_outputs"
 
 

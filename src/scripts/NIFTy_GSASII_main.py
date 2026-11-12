@@ -1,6 +1,7 @@
 # Here I compare the backgrounds from NIFTy and GSAS-II on the same measured patterns.
 # I keep this analysis seperate from my NIFTy-only figures.
 import numpy as np
+from matplotlib import pyplot as plt
 import paths
 from data_io import load_case_data, unzipp_synchrotron
 from main import load_inference, synchrotron_cases, synchrotron_data_folder
@@ -62,10 +63,10 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
 
         full_figure = make_gsas_comparison_plot(case, folder)
-        table = analyze_background_case(case, folder)
+        table, peak_figure = analyze_background_case(case, folder)
+        plt.close(peak_figure)
 
-        # I dont save a peak validation figure in this comparaison script.
-        # The peak fitting results is still used for my area tables.
+        # Keep only the background comparison and area table here.
         show_analysis_outputs(table, full_figure, peak_figure=None)
 
         results[case["label"]] = {

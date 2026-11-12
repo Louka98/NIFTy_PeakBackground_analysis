@@ -35,10 +35,14 @@ def analyze_background_case(case, output_folder):
         raise ValueError("GSAS comparison requires finite, matching 1D arrays.")
     if len(q) < 6 or np.any(np.diff(q) <= 0) or np.any(uncertainty < 0):
         raise ValueError("Require increasing Q and nonnegative measured uncertainties.")
-    centers, windows, widths = peak_settings(q, peaks, case["kind"], case)
     # Same measured signal for both, only the background changes.
     nifty_corrected = measured - nifty_background
     gsas_corrected = measured - gsas_background
+    centers, windows, widths = peak_settings(
+        q, peaks, case["kind"], case,
+        corrected=nifty_corrected,
+        measured_error=uncertainty,
+    )
     # Reuse the Gaussian fitting from peak_analysis, no separate Voigt fit here.
     nifty_fits, gsas_fits = fit_peak_series(q, [nifty_corrected, gsas_corrected], [uncertainty, uncertainty], centers, windows, widths, case)
     area_nifty = np.array([r["area"] for r in nifty_fits.values()])
@@ -85,7 +89,7 @@ def analyze_background_case(case, output_folder):
     numeric.to_csv(stem.with_suffix(".csv"), index=False)
     note = ("Both columns are Gaussian-fit areas of the SAME observations after subtracting the indicated background. "
             "NIFTy-bg is not the reconstructed peak posterior, and GSAS-bg is not a GSAS structural-refinement intensity. "
-            "Peak centres are selected from the NIFTy peak posterior using the same selection, windows and fitting function as peak_analysis.py. "
+            "Peak centres are matched between the NIFTy peak posterior and the NIFTy-background-corrected observations for synchrotron data, using the selection and windows from peak_analysis.py. "
             "Q in the table is the selection centre; both fitted centres are in the CSV. Areas are full Gaussian integrals in arbitrary intensity units times inverse angstroms, excluding the fitted constant baseline. "
             f"All {len(centers)} fitted peaks are included in each percentage normalization, irrespective of the subplot selection. "
             "d_GSAS = 100 (A_GSAS-bg - A_NIFTy-bg) / A_NIFTy-bg. "
@@ -98,5 +102,5 @@ def analyze_background_case(case, output_folder):
     table.attrs["fit_results"] = {"NIFTy-bg": nifty_fits, "GSAS-bg": gsas_fits}
     table.attrs["table_image"] = str(stem.with_suffix(".png"))
     table.attrs["uncertainty_note"] = note
-    #figure = plot_peak_regions(nifty_fits, gsas_fits, case["peaks_to_show"], r"$Q$ ($\mathrm{\AA}^{-1}$)", labels=("Observations − NIFTy background", "Observations − GSAS-II background"), colors=("#0072B2", "#CC79A7"))
-    return table
+    figure = plot_peak_regions(nifty_fits, gsas_fits, case["peaks_to_show"], r"$Q$ ($\mathrm{\AA}^{-1}$)", labels=("Observations − NIFTy background", "Observations − GSAS-II background"), colors=("#0072B2", "#CC79A7"))
+    return table, figure
