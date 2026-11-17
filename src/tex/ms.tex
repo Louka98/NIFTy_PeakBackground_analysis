@@ -336,14 +336,14 @@ In this section, the NIFTy inference scheme to jointly reconstruct correlated la
 These diffraction patterns include both neutron and high-resolution $X$-ray measurements that were obtained under different experimental and simulation conditions.
 Section ~\ref{materials} explains in detail the powder preparation and the measurement parameters. 
 
-Among the analyzed data, four high-resolution $X$-ray diffraction patterns measured with varying amorphous backgrounds (obtained with silicon dioxide (\ch{SiO_2})) and a mixture of salts. The remaining three are standard silicon (\ch{Si}) neutron diffraction patterns obtained via different sources: McStas simulation, SPODI measurement, and a combined experimental Bragg peaks with a simulated background component. Together, the analyzed datasets span a range of signal-to-background ratios, peak widths, and intensity levels, thereby probing different inverse-problem regimes. 
+Among the analyzed data, four high-resolution $X$-ray diffraction patterns measured with varying amorphous backgrounds (obtained with silicon dioxide (\ch{SiO_2})) and a mixture of salts.
+The remaining three are standard silicon (\ch{Si}) neutron diffraction patterns obtained via different sources: McStas simulation, SPODI measurement, and a combined experimental Bragg peaks with a simulated background component.
+Together, the analyzed datasets span a range of signal-to-background ratios, peak widths, and intensity levels, thereby probing different inverse-problem regimes. 
 
-Particular attention was paid to the peak reconstruction process, as the primary objective of the method is to preserve the observed physical features, including peak positions, intensities and integrated areas, following background separation. Herein, both peaks and background are inferred simultaneously rather than sequentially within the NIFTy framework. 
-
+Particular attention was paid to the peak reconstruction process, as the primary objective of the method is to preserve the observed physical features, including peak positions, intensities and integrated areas, following background separation.
+Herein, both peaks and background are inferred simultaneously rather than sequentially within the NIFTy framework.
 
 Section 3.1 presents representative reconstruction of peak-background latent fields association with their posterior uncertainties. Section 3.2 evaluates the quality of the reconstructed peaks by measuring and comparing the original peak area versus the reconstructed one. Finally, section 3.3 benchmarks the findings with those produced by the GSAS-II framework.
-
-
 
 
 \subsection{Joint reconstruction of diffraction and background components}
@@ -379,14 +379,8 @@ X-ray diffraction dataset.
 % Neutron
 \begin{figure*}[t]
 \centering
-\includegraphics[
-    width=0.95\textwidth
-]{figures/neutron/sa_final.pdf}
-
-\caption{
-NIFTy reconstruction of the neutron
-diffraction dataset.
-}
+\includegraphics[width=0.95\textwidth]{figures/neutron/sa_final.pdf}
+\caption{NIFTy reconstruction of the neutron diffraction dataset.}
 \label{fig:neutron_reconstruction}
 \end{figure*}
 
@@ -394,18 +388,10 @@ diffraction dataset.
 % Generated data
 \begin{figure*}[t]
 \centering
-\includegraphics[
-    width=0.95\textwidth
-]{figures/genData/genData_final.pdf}
-
-\caption{
-NIFTy reconstruction of the generated
-Gaussian diffraction peaks.
-}
+\includegraphics[width=0.95\textwidth]{figures/genData/genData_final.pdf}
+\caption{NIFTy reconstruction of the generated Gaussian diffraction peaks.}
 \label{fig:generated_reconstruction}
 \end{figure*}
-
-
 
 \begin{figure*}
 \script{main.py}
@@ -435,27 +421,25 @@ Selected diffraction peaks from synchrotron and neutron diffraction measurements
 
 \subsection{Integrated peak-area preservation}
 
+Integrated peak areas were compared between the measured and reconstructed reflections.
+Their quantitative agreement is summarized in Table 3 and Table 4 for the $X$-ray and neutron diffraction patterns shown in Figure 1.
 
-Integrated peak areas were compared between the measured and reconstructed reflections. Their quantitative agreement is summarized in Table 3 and Table 4 for the $X$-ray and neutron diffraction patterns shown in Figure 1.
+In both datasets, the reported area differences ($\Delta$) remain small across the analyzed reflections, relative to their combined uncertainties.
+The largest area difference was observed for peak 14 (q $\approx$ 8.6 $\AA^{-1}$ ) from Figure 1 (a), in which the reconstructed area $(0.431 \pm 0.019)$ exceeds the measured area ($0.37 \pm 0.03$), resulting in ($\Delta = 0.06 \pm 0.04$). 
 
-In both datasets, the reported area differences ($\Delta$) remain small across the analyzed reflections, relative to their combined uncertainties. The largest area difference was observed for peak 14 (q $\approx$ 8.6 $\AA^{-1}$ ) from Figure 1 (a), in which the reconstructed area $(0.431 \pm 0.019)$ exceeds the measured area ($0.37 \pm 0.03$), resulting in ($\Delta = 0.06 \pm 0.04$). 
-
-
-To further quantify the discrepancy, normalized deviations were calculated for all the peaks. As a result, in the $X$-ray data, $78.6\%$ of the analyzed reflections exhibit normalized deviations below one standard deviation ($z<1$). The normalized deviation of two reflections fall within one and two standard deviations ($1<z<2$), while only a single reflection exceeds two standard deviations, corresponding to Peak 11 ($z=2.93$).  
-
+To further quantify the discrepancy, normalized deviations were calculated for all the peaks.
+As a result, in the $X$-ray data, $78.6\%$ of the analyzed reflections exhibit normalized deviations below one standard deviation ($z<1$).
+The normalized deviation of two reflections fall within one and two standard deviations ($1<z<2$), while only a single reflection exceeds two standard deviations, corresponding to Peak 11 ($z=2.93$).  
 
 A similar pattern was observed for the neutron diffraction dataset summarized in Table 4, where all the analyzed peaks had normalized deviations below one standard deviation ($z < 1$). 
-
-
 
 
 \begin{table*}[!t] %%%begin of the table 
 \centering
 
-\caption{Peak-area validation statistics
-for the representative measured synchrotron diffraction pattern.}
+\caption{Peak-area validation statistics for the representative measured synchrotron diffraction pattern.}
 
-\label{tab:peak_areas}
+\label{tab:peak_areas_xray}
 
 \normalsize
 
@@ -465,30 +449,12 @@ for the representative measured synchrotron diffraction pattern.}
 
 
 \begin{table*}
-
 \centering
-
-\caption{Peak-area validation statistics
-for the representative neutron dataset.}
-
-\label{tab:peak_areas}
-
+\caption{Peak-area validation statistics for the representative neutron dataset.}
+\label{tab:peak_areas_neutron}
 \normalsize
-
 \variable{figures/neutron/s_peak_areas.tex}
-
-
-
-    
 \end{table*}[!t]
-    
-
-
-
-
-
-
-
 
 
 \FloatBarrier
@@ -500,10 +466,11 @@ for the representative neutron dataset.}
 %the inserted fig provides a qualitative evidence of how the peak area changes..
 % and the quantitative is the table.
 
-To evaluate how background estimation models influence the physics properties (peak areas) after subtraction, backgrounds that are inferred by NIFTy were compared to backgrounds estimated by GSAS-II, results are presented in Figure 3. The corresponding peak areas obtained after subtraction of each background are summarized in Table 5.
+To evaluate how background estimation models influence the physics properties (peak areas) after subtraction, backgrounds that are inferred by NIFTy were compared to backgrounds estimated by GSAS-II, results are presented in Figure 3.
+The corresponding peak areas obtained after subtraction of each background are summarized in Table 5.
 
-
-Although both methods almost follow the same large-scale background trends, a variation in NIFTy and GSAS-II background signals is chiefly noticed in regions with strong curvatures as well as in rapidly changing regions, as it is clear from $q$ [1-4$\AA^{-1}$] in Figure 3 (a), (b) and (c) of the Synchrotron diffraction datasets. Similarly, in the neutron datasets, in the subplot (e) both NIFTy and GSAS-II agree on the overall background shape, where the only discrepancy appeared at low scattering $q$ values where broad diffuse intensity is present. 
+Although both methods almost follow the same large-scale background trends, a variation in NIFTy and GSAS-II background signals is chiefly noticed in regions with strong curvatures as well as in rapidly changing regions, as it is clear from $q$ [1-4$\AA^{-1}$] in Figure 3 (a), (b) and (c) of the Synchrotron diffraction datasets.
+Similarly, in the neutron datasets, in the subplot (e) both NIFTy and GSAS-II agree on the overall background shape, where the only discrepancy appeared at low scattering $q$ values where broad diffuse intensity is present. 
 
 On the other hand, in subplot (f), both methods recover the same large-scale oscillatory background across the measured $q$ range. However, they show an amplitude divergence observed around local minima and maxima throughout the diffraction pattern.
 
