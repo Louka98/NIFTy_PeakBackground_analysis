@@ -24,3 +24,33 @@ rule cif_reference_areas:
         "environment.yml"
     shell:
         "python {input.generator:q}"
+
+
+
+SALT = ["1090", "2080", "5050", "8020"]
+SILICON = ["sa", "s", "mcstas"]
+GSAS_SILICON = ["sa", "s"]
+
+rule nifty_results:
+    output:
+        expand("src/tex/figures/synchrotron/{i}_peak_areas.tex", i=SALT),
+        expand("src/tex/figures/synchrotron/{i}_final.pdf", i=SALT),
+        expand("src/tex/figures/neutron/{i}_peak_areas.tex", i=SILICON),
+        expand("src/tex/figures/neutron/{i}_final.pdf", i=SILICON),
+        "src/tex/figures/genData/genData_peak_areas.tex",
+        "src/tex/figures/genData/genData_final.pdf"
+    shell:
+        "python src/scripts/main.py"
+
+rule gsas_results:
+    input:
+        rules.nifty_results.output
+    output:
+        expand("src/tex/figures/synchrotron_NIFTy_GSASII/{i}_peak_areas.tex", i=SALT),
+        expand("src/tex/figures/synchrotron_NIFTy_GSASII/{i}_final.pdf", i=SALT),
+        expand("src/tex/figures/synchrotron_NIFTy_GSASII/{i}_corrected.pdf", i=SALT),
+        expand("src/tex/figures/neutron_NIFTy_GSASII/{i}_peak_areas.tex", i=GSAS_SILICON),
+        expand("src/tex/figures/neutron_NIFTy_GSASII/{i}_final.pdf", i=GSAS_SILICON),
+        expand("src/tex/figures/neutron_NIFTy_GSASII/{i}_corrected.pdf", i=GSAS_SILICON)
+    shell:
+        "python src/scripts/NIFTy_GSASII_main.py"
