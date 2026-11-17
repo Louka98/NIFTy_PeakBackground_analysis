@@ -2,7 +2,7 @@ import numpy as np
 from matplotlib import pyplot as plt
 import paths
 from data_io import load_case_data, unzipp_synchrotron
-from main import load_inference, synchrotron_cases, synchrotron_data_folder
+from main import load_inference, synchrotron_cases, load_synchrotron_inference
 from plots import make_gsas_comparison_plot, show_analysis_outputs
 from NIFTy_GSASII_analysis import read_gsas_background_file, analyze_background_case
 
@@ -30,9 +30,8 @@ def main():
 
     # First the 4 synchrotron datasets
     for case in synchrotron_cases:
-        data = load_case_data(case, synchrotron_data_folder, "synchrotron")
-        original = np.loadtxt(folder / synchrotron_data_folder / case["measured_file"], ndmin=2)
-        datasets.append({**data, **case, "kind": "synchrotron", "two_theta": original[:, 0]})
+        data = load_synchrotron_inference(case["npz_file"])
+        datasets.append({**data, **case, "kind": "synchrotron"})
 
     # 2 neutron silicon patterns are compared here
     for label, npz_file, measured_file, peaks in [
@@ -48,12 +47,11 @@ def main():
         neutron = case["kind"] == "neutron"
         case["gsas_background"] = read_gsas_background_file(
             folder / GSAS_FILES[case["label"]], case["q"], case["two_theta"],
-            axis=GSAS_AXIS, skiprows=GSAS_SKIPROWS, x_column=GSAS_X_COLUMN, background_column=GSAS_BACKGROUND_COLUMN_NEUTRON if neutron else GSAS_BACKGROUND_COLUMN_SYNCH,
-        )
+            axis=GSAS_AXIS, skiprows=GSAS_SKIPROWS, x_column=GSAS_X_COLUMN, background_column=GSAS_BACKGROUND_COLUMN_NEUTRON if neutron else GSAS_BACKGROUND_COLUMN_SYNCH)
 
         output = paths.figures / f"{case['kind']}_NIFTy_GSASII" #path to output folder
-        #output.mkdir(parents=True, exist_ok=True)  #folder should exist
-        background_fig, corrected_fig = make_gsas_comparison_plot(case, output)
+        output.mkdir(parents=True, exist_ok=True) 
+        background_fig, corrected_fig = make_gsas_comparison_plot(case, output) 
         table, peak_fig = analyze_background_case(case, output)
         plt.close(peak_fig)
         show_analysis_outputs(table, background_fig)

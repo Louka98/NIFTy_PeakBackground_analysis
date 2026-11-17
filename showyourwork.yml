@@ -18,6 +18,7 @@ dag:
     shape: "box"
     penwidth: "2"
     width: "1"
+    
   # Files and glob patterns to ignore
   # ignore_files:
   #  - src/tex/orcid-ID.pnga
@@ -187,7 +188,7 @@ tectonic_args: []
 # preprocess_arxiv_script: my_preprocess_script.sh
 
 # Enable verbose output?
-verbose: false
+verbose: true
 
 # Version of `showyourwork` used to create this workflow
 version: 0.4.4.dev115+g13e6f7d
