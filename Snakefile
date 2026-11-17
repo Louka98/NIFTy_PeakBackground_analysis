@@ -24,3 +24,17 @@ rule cif_reference_areas:
         "environment.yml"
     shell:
         "python {input.generator:q}"
+
+rule peak_area_tables:
+    output:
+        synchrotron=expand(
+            "src/tex/figures/synchrotron/{label}_peak_areas.tex",
+            label=["1090", "2080", "5050", "8020"]
+        ),
+        neutron=expand(
+            "src/tex/figures/neutron/{label}_peak_areas.tex",
+            label=["sa", "s", "mcstas"]
+        ),
+        generated="src/tex/figures/genData/genData_peak_areas.tex"
+    shell:
+        "python src/scripts/main.py"
