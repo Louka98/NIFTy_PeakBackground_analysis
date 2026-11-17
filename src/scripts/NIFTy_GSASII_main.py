@@ -25,7 +25,7 @@ NEUTRON_WAVELENGTH = 1.5485
 
 def main():
     folder = paths.data
-    unzipp_synchrotron(folder / "synchrotron_results.zip", folder)
+   # unzipp_synchrotron(folder / "synchrotron_results.zip", folder)
     datasets = []
 
     # First the 4 synchrotron datasets
