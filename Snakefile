@@ -44,7 +44,14 @@ rule nifty_results:
 
 rule gsas_results:
     input:
-        rules.nifty_results.output
+        rules.nifty_results.output,
+        expand(
+            "src/data/{name}.txt",
+            name=[
+                "bckg1090", "bckg2080", "bckg5050", "bckg8020",
+                "gsas_augmented_silicon", "gsas_strandard_silicon"
+            ]
+        )
     output:
         expand("src/tex/figures/synchrotron_NIFTy_GSASII/{i}_peak_areas.tex", i=SALT),
         expand("src/tex/figures/synchrotron_NIFTy_GSASII/{i}_final.pdf", i=SALT),
@@ -54,16 +61,3 @@ rule gsas_results:
         expand("src/tex/figures/neutron_NIFTy_GSASII/{i}_corrected.pdf", i=GSAS_SILICON)
     shell:
         "python src/scripts/NIFTy_GSASII_main.py"
-input:
-    rules.nifty_results.output,
-    expand(
-        "src/data/{name}.txt",
-        name=[
-            "bckg1090",
-            "bckg2080",
-            "bckg5050",
-            "bckg8020",
-            "gsas_augmented_silicon",
-            "gsas_strandard_silicon",
-        ]
-    )
