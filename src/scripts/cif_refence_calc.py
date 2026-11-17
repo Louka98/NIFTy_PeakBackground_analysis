@@ -10,8 +10,6 @@ import paths
 #same wavelengths as in NIFTy analysis in AA
 NEUTRON_WAVELENGTH = 1.5485
 XRAY_WAVELENGTH = 0.165
-##-##
-
 
 SILICON_B = 0.11548  # B_iso in AA 
 MASSES = {"NaCl": 1.00, "MgCl2": 0.42, "KCl": 0.59}  # weights in gram
@@ -69,15 +67,15 @@ def symmetry_operation(text):
     return rotation, translation
 
 
-def read_structure(filename, silicon=False):
-    if not filename.is_file():
-        raise FileNotFoundError(f"Missing {filename}. Run the showyourwork workflow with this CIF declared as an input.")
+def read_structure(filename, silicon=False): #reading crystal structure starts here
+
     lines = filename.read_text().splitlines()
     cell = {}
     for line in lines:
         if line.strip().startswith(("_cell_length_", "_cell_angle_")):
             key, value = shlex.split(line)[:2]
             cell[key] = number(value)
+            #print(cell)
 
     # I use the cell lengths and angles to calculate Q for each hkl
     a, b, c = [cell[f"_cell_length_{axis}"] for axis in "abc"]

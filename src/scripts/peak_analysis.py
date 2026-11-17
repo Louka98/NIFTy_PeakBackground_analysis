@@ -11,13 +11,12 @@ from data_io import load_case_data
 from reference_matching import match_reflections
 
 
-# Gaussian for neutron and generated data.
+# Gaussian fit for the neutron and fake diffraction.
 def gaussian_profile(x, area, center, sigma, baseline):
     return area * np.exp(-0.5 * ((x - center) / sigma)**2) / (np.sqrt(2 * np.pi) * sigma) + baseline
 
 
-# Pseudo-Voigt for the synchrotron peaks.
-# Area means the full integral, not the height.
+# For synchrotron I use pseudo Voigt. The area is not the height.
 def pseudo_voigt_profile(x, area, center, fwhm, eta, baseline):
     sigma = fwhm / (2 * np.sqrt(2 * np.log(2)))
     gamma = fwhm / 2
@@ -26,7 +25,7 @@ def pseudo_voigt_profile(x, area, center, fwhm, eta, baseline):
     return area * ((1 - eta) * gaussian + eta * lorentzian) + baseline
 
 
-# Relative peak areas and their errors.
+# Percentage areas with the errors.
 def relative_percent(areas, errors):
     total = areas.sum()
     if not np.isfinite(total) or total <= 0:
@@ -37,21 +36,18 @@ def relative_percent(areas, errors):
     return 100 * relative, 100 * uncertainty
 
 
-# Peak fit with area uncertainty.
+# Fit around each peak, the rest is not needed here.
 def fit_peak(x, y, uncertainty, center, window, sigma0, rng, draws, profile=gaussian_profile, center_limit=None, fwhm_limit=None):
-    # Only points inside the peak window.
     mask = np.abs(x - center) <= window
     xr, yr = x[mask], y[mask]
     sr = None if uncertainty is None else uncertainty[mask]
     if len(xr) < 6:
         raise ValueError(f"Too few points near {center:.5f}.")
-    # Background is already removed, so baseline stays zero.
     initial_area = max(yr.max(), 1e-12) * np.sqrt(2 * np.pi) * sigma0
     p0 = [initial_area, center, sigma0]
     lower = [0, center - window / 3, np.min(np.diff(xr)) * 1e-3]
     upper = [np.inf, center + window / 3, window]
     if profile is pseudo_voigt_profile:
-        # Keep the centre near the real peak.
         shift = window / 3 if center_limit is None else min(window / 2, center_limit)
         low_width = np.min(np.diff(xr)) * 1e-3
         high_width = window
@@ -62,7 +58,7 @@ def fit_peak(x, y, uncertainty, center, window, sigma0, rng, draws, profile=gaus
         lower = [0, center - shift, low_width, 0]
         upper = [np.inf, center + shift, high_width, 1]
 
-    # Same zero baseline for all refits.
+    # Baseline is zero becuase the background is removed already.
     def model(x_values, *parameters):
         return profile(x_values, *parameters, 0.0)
 
@@ -73,7 +69,7 @@ def fit_peak(x, y, uncertainty, center, window, sigma0, rng, draws, profile=gaus
     if sr is None:
         return {"area": popt[0], "error": np.nan, "center": popt[1], "x": xr, "y": yr, "sigma": None, "fit": fitted, "params": full_params}
 
-    # Repeat the fit with noise to estimate area errors.
+    # Add noise to see how much the area changes.
     simulated_areas = []
     for _ in range(draws):
         simulated = fitted + rng.normal(0, sr)
@@ -89,9 +85,8 @@ def fit_peak(x, y, uncertainty, center, window, sigma0, rng, draws, profile=gaus
     return {"area": popt[0], "error": np.std(simulated_areas, ddof=1), "center": popt[1], "x": xr, "y": yr, "sigma": sr, "fit": fitted, "params": full_params}
 
 
-# Numbers for the paper tables.
+# Round the errors for the table only.
 def format_uncertainty(value, uncertainty):
-    # Two significant digits for the uncertainty.
 
     if not np.isfinite(value):
         return "--"
@@ -113,7 +108,7 @@ def format_uncertainty(value, uncertainty):
     return f"{rounded:.{decimals}f}({last_digits})"
 
 
-# Save a LaTeX table for Overleaf.
+# The table for overleaf, with some room between rows.
 def save_latex_table(df, filename):
 
     headings = {
@@ -139,7 +134,6 @@ def save_latex_table(df, filename):
         'r_CIF* (%)': '$r_{\\mathrm{CIF}}^{*}$ (\\%)',
         'd_NIFTy-CIF* (pp)': '$\\Delta r_{\\mathrm{NIFTy-CIF}}^{*}$ (pp)',
     }
-    # A bit more space makes the table easier to read in the paper.
     alignment = "".join("l" if col in ("hkl candidate", "Phase") else "r" for col in df.columns)
     lines = [
         r"\begingroup",
@@ -151,14 +145,13 @@ def save_latex_table(df, filename):
         r"\midrule",
     ]
 
-    # Keep all the hkl candidates and separate them clearly.
     def latex_cell(value):
         text = str(value)
         def escape_cell(part):
             return part.replace("&", r"\&").replace("%", r"\%").replace("_", r"\_")
         if "\n" in text:
             parts = [escape_cell(part) for part in text.split("\n")]
-            return r"\makecell[tl]{" + r" \\[1.8pt] ".join(parts) + "}"
+            return r"\shortstack[l]{" + r" \\[1.8pt] ".join(parts) + "}"
         return escape_cell(text)
 
     for i, row in enumerate(df.itertuples(index=False, name=None)):
@@ -170,16 +163,13 @@ def save_latex_table(df, filename):
     Path(filename).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-# Plot the selected peaks and fits.
+# Just the choosen peaks and the fits.
 def plot_peak_regions(measured, reconstructed, selected, xlabel, peak_labels=None, labels=("Background-corrected observations", "Peak posterior mean"), colors=("#444444", "#0072B2")):
     selected = list(selected)
-    if not selected:
-        raise ValueError("peaks_to_show must contain at least one peak number.")
 
-    # Make the panels at the size used in the paper.
     n = len(selected)
-    fig, axes = plt.subplots(1, n, figsize=(3.65 * n, 3.25), squeeze=False)
-    legend_handles = None
+    # Two peak plots fit well across both columns of the paper.
+    fig, axes = plt.subplots(1, n, figsize=(3.5 * n, 3.7), squeeze=False)
 
     for ax, number in zip(axes[0], selected):
         if number not in measured:
@@ -188,7 +178,7 @@ def plot_peak_regions(measured, reconstructed, selected, xlabel, peak_labels=Non
         obs = measured[number]
         peak = reconstructed[number]
 
-        points = ax.errorbar(
+        ax.errorbar(
             obs["x"], obs["y"], yerr=obs["sigma"], fmt=".",
             markersize=3.5, elinewidth=0.8, capsize=0,
             color=colors[0], alpha=0.7, label=labels[0]
@@ -196,24 +186,25 @@ def plot_peak_regions(measured, reconstructed, selected, xlabel, peak_labels=Non
         ax.plot(obs["x"], obs["fit"], color=colors[0], linewidth=1.5)
         ax.plot(peak["x"], peak["fit"], color=colors[1], linewidth=1.8, label=labels[1])
         if peak["sigma"] is not None:
-            band = ax.fill_between(
+            ax.fill_between(
                 peak["x"], peak["y"] - peak["sigma"],
                 peak["y"] + peak["sigma"], color=colors[1],
                 alpha=0.2, label="NIFTy peak ± 1 s.u."
             )
 
-        # Keep the hkl labels, but put long ones on a second line.
-        title = f"Peak {number}"
-        if peak_labels is not None:
-            hkl = str(peak_labels[number - 1]).replace("; ", "\n")
-            title += f"\n{hkl}"
-        ax.set_title(title, fontsize=10, pad=7)
-        ax.set_xlabel(xlabel, fontsize=11, labelpad=3)
-        ax.set_ylabel("Intensity (arb. units)", fontsize=10, labelpad=3)
-        ax.tick_params(axis="both", labelsize=10, pad=2)
+        # Use hkl for the real diffraction peaks, not the peak number.
+        if peak_labels is None:
+            title = f"Peak {number}"  # generated data has no hkl
+        else:
+            title = str(peak_labels[number - 1]).replace("; ", "\n")
+            if title.strip() == "unmatched":
+                title = "hkl unassigned"
+        ax.set_title(title, fontsize=9.5, pad=8)
+        ax.set_xlabel(xlabel, fontsize=10, labelpad=4)
+        ax.set_ylabel("Intensity (arb. units)", fontsize=10, labelpad=4)
+        ax.tick_params(axis="both", labelsize=9, pad=3)
         ax.spines[["top", "right"]].set_visible(False)
 
-    # One shared legend, without covering either peak.
     handles, legend_text = axes[0, 0].get_legend_handles_labels()
     by_name = dict(zip(legend_text, handles))
     legend_names = [labels[0], labels[1], "NIFTy peak ± 1 s.u."]
@@ -222,32 +213,29 @@ def plot_peak_regions(measured, reconstructed, selected, xlabel, peak_labels=Non
                loc="lower center", bbox_to_anchor=(0.5, 0.02),
                ncol=len(legend_names), fontsize=9, frameon=False,
                columnspacing=1.0, handlelength=1.5)
-    fig.subplots_adjust(left=0.09, right=0.99, bottom=0.28, top=0.77, wspace=0.36)
+    fig.subplots_adjust(left=0.09, right=0.99, bottom=0.25, top=0.73, wspace=0.38)
     return fig
 
 
-# Peak positions and fitting windows.
+# Pick the right peaks first, before fitting anything.
 def peak_settings(q, reconstructed, kind, case, corrected=None, measured_error=None):
-    # Match NIFTy maxima with the observed peaks.
     if kind == "generated":
         wavelength = case.get("wavelength", 3.0)
         centers = np.array([1.5, 2.0, 2.5, 3.0, 3.5, 4.0])
         widths = (2 * np.pi / wavelength) * np.cos(np.arcsin(centers * wavelength / (4 * np.pi))) * np.pi / 180
         return centers, 4 * widths, widths
-    if kind not in ("synchrotron", "neutron"):
-        raise ValueError(f"Unknown diffraction kind: {kind}")
     prominence = 0.01 if kind == "synchrotron" else 0.05
     if kind == "synchrotron":
         step = np.median(np.diff(q))
-        # Find peaks after subtracting the NIFTy background.
+        # Smooth the measured peaks a little, noise can be high.
         observed_smooth = gaussian_filter1d(corrected, 1)
         observed_indices, _ = find_peaks(observed_smooth, prominence=2 * np.median(measured_error), distance=5)
         observed_indices = observed_indices[(q[observed_indices] >= 1.9) & (q[observed_indices] <= 8.6)]
 
-        # Find NIFTy peaks and match the closest ones.
         indices, _ = find_peaks(reconstructed, prominence=prominence * reconstructed.max(), distance=10)
         indices = indices[(q[indices] >= 1.9) & (q[indices] <= 8.6)]
         width_q = peak_widths(reconstructed, indices, rel_height=0.5)[0] * step
+        # Match peaks which are close in Q.
         possible = []
         for peak_index, width in zip(indices, width_q):
             for obs_index in observed_indices:
@@ -255,7 +243,6 @@ def peak_settings(q, reconstructed, kind, case, corrected=None, measured_error=N
                 if distance <= max(4 * step, 0.7 * width):
                     possible.append((distance, obs_index, peak_index, width))
 
-        # One match per peak.
         paired, used_obs, used_nifty = [], set(), set()
         for _, obs_index, peak_index, width in sorted(possible):
             if obs_index not in used_obs and peak_index not in used_nifty:
@@ -271,7 +258,7 @@ def peak_settings(q, reconstructed, kind, case, corrected=None, measured_error=N
         if not len(centers):
             raise ValueError(f"No observed and NIFTy peaks matched in {case['label']}.")
 
-        # Window depends on width and nearby peaks.
+        # Smaller window when another peak is nearby.
         gaps = np.full(len(centers), np.inf)
         if len(centers) > 1:
             distances = np.diff(centers)
@@ -291,12 +278,9 @@ def peak_settings(q, reconstructed, kind, case, corrected=None, measured_error=N
     return centers, np.full(len(centers), 0.2), np.full(len(centers), 0.01)
 
 
-# Fit the different signals in the same way.
+# Same gaussian fit for both signals.
 def fit_peak_series(q, signals, uncertainties, centers, windows, widths, case, profile=gaussian_profile):
-    # Fit all peaks. peaks_to_show only selects plots.
     draws = int(case.get("area_mc_samples", 100))
-    if draws < 2:
-        raise ValueError("area_mc_samples must be at least 2.")
     rng = np.random.default_rng(case.get("area_mc_seed", 42))
     results = [{} for signal in signals]
     for number, (center, window, width) in enumerate(zip(centers, windows, widths), start=1):
@@ -308,21 +292,18 @@ def fit_peak_series(q, signals, uncertainties, centers, windows, widths, case, p
     return results
 
 
-# I use the NIFTy shape for the observed fit.
-# Only the observed area is fitted.
+# The NIFTy shape is fixed, only the observed area can move.
 def fit_shared_peak(x, y, uncertainty, center, window, nifty_fit, rng, draws):
     mask = np.abs(x - center) <= window
     xr, yr = x[mask], y[mask]
     sr = None if uncertainty is None else uncertainty[mask]
     _, q0, fwhm, eta, _ = nifty_fit["params"]
     unit_peak = pseudo_voigt_profile(xr, 1, q0, fwhm, eta, 0)
-    # Background removed, so fit the area only.
     area = max(0.0, np.dot(unit_peak, yr) / np.dot(unit_peak, unit_peak))
     fitted = area * unit_peak
 
     error = np.nan
     if sr is not None:
-        # Noise refits also use zero baseline.
         areas = []
         for _ in range(draws):
             simulated = fitted + rng.normal(0, sr)
@@ -333,7 +314,7 @@ def fit_shared_peak(x, y, uncertainty, center, window, nifty_fit, rng, draws):
             "x": xr, "y": yr, "sigma": sr, "fit": fitted, "params": [area, q0, fwhm, eta, 0.0]}
 
 
-# Compare observed and reconstructed peak areas.
+# Compare the NIFTy peaks with the measured peaks.
 def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction_type):
     if data_kind == "synchrotron" and "q" not in case:
         data = load_case_data(case, data_folder_name, data_kind)
@@ -363,21 +344,18 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
         background = np.asarray(data["background"], dtype=float)
     if background.shape != observed.shape or not np.all(np.isfinite(background)):
         raise ValueError("Background must match the measured data grid.")
-    # Subtract background from measured data.
+    # First take away the background from the measured counts.
     corrected = observed - background
     centers, windows, widths = peak_settings(q, reconstructed, diffraction_type, case, corrected, measured_error)
     if len(centers) == 0:
         raise ValueError(f"No matched peaks found for {case['label']}.")
     draws = int(case.get("area_mc_samples", 100))
-    if draws < 2:
-        raise ValueError("area_mc_samples must be at least 2.")
     if diffraction_type == "synchrotron":
-        # Fit NIFTy shape first, then observed area.
+        # Shape from NIFTy, area from both signals.
         rng = np.random.default_rng(case.get("area_mc_seed", 42))
         measured_fits, reconstructed_fits = {}, {}
         step = np.median(np.diff(q))
         for number, (center, window, width) in enumerate(zip(centers, windows, widths), start=1):
-            # Limit width so nearby peaks are not included.
             min_fwhm = max(0.6 * width, 0.65 * step)
             max_fwhm = max(1.01 * min_fwhm, min(2.5 * width, 0.75 * window))
             centre_limit = max(4 * step, 0.5 * width)
@@ -392,7 +370,6 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
                 reconstructed_fits[number], rng, draws
             )
     else:
-        # Gaussian fitting stays the same for other data.
         measured_fits, reconstructed_fits = fit_peak_series(
             q, [corrected, reconstructed], [measured_error, reconstructed_error],
             centers, windows, widths, case
@@ -404,11 +381,8 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
     error_reconstructed = np.array([r["error"] for r in reconstructed_fits.values()])
     relative_corrected, relative_error_corrected = relative_percent(area_corrected, error_corrected)
     relative_reconstructed, relative_error_reconstructed = relative_percent(area_reconstructed, error_reconstructed)
-    # Keep exact numbers, round only for the table.
     difference_pct = np.full_like(area_corrected, np.nan)
     np.divide(100 * (area_reconstructed - area_corrected), area_corrected, out=difference_pct, where=area_corrected > 0)
-    if np.any(area_corrected <= error_corrected):
-        warnings.warn(f"{case['label']}: at least one corrected area is no larger than its uncertainty; its percentage difference is unstable.")
     fitted_centers = np.array([result["center"] for result in measured_fits.values()])
     reconstructed_centers = np.array([result["center"] for result in reconstructed_fits.values()])
     columns = { 
@@ -433,10 +407,7 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
     }
     numeric = pd.DataFrame(columns)
 
-    # Main area columns for every dataset.
-    # No CIF needed for generated data.
     columns = {
-        # Use observed Q in the table.
         "Q_obs (1/A)": [f"{v:.4f}" for v in (centers if diffraction_type == "synchrotron" else fitted_centers)],
         "A_obs": [format_uncertainty(v, e) for v, e in zip(area_corrected, error_corrected)],
         "A_NIFTy": [format_uncertainty(v, e) for v, e in zip(area_reconstructed, error_reconstructed)],
@@ -446,8 +417,6 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
     }
     labels = None
     if diffraction_type == "synchrotron":
-        # Keep hkl candidates for synchrotron.
-        # Q matching tolerance is not the fit window.
         matches = match_reflections(centers, "synchrotron", np.full(len(centers), 0.02))
         labels = [item["hkl"] for item in matches]
         numeric["phase_candidate"] = [item["phase"] for item in matches]
@@ -455,44 +424,45 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
         numeric["q_reference_Ainv"] = [item["q_ref"] for item in matches]
         numeric["delta_q_Ainv"] = [item["dq"] for item in matches]
         numeric["hkl_match_status"] = [item["status"] for item in matches]
-        # Add the hkl column to the table.
         columns = {"hkl candidate": [label.replace("; ", "\n") for label in labels], **columns}
-    if case["label"] == "sa" and diffraction_type == "neutron":
-        # Silicon CIF for the neutron standard.
-        matches = match_reflections(fitted_centers, diffraction_type, windows)
+    if diffraction_type == "neutron":
+        # Hkl is needed for all my silicon patterns.
+        matches = match_reflections(fitted_centers, "neutron", windows)
         labels = [item["hkl"] for item in matches]
-        ref_area = np.array([item["area_ref"] for item in matches], dtype=float)
-        valid = np.isfinite(ref_area)
-        ref_pct = np.full(len(centers), np.nan)
-        corrected_pct = np.full(len(centers), np.nan)
-        nifty_pct = np.full(len(centers), np.nan)
-        if valid.any() and ref_area[valid].sum() > 0:
-            ref_pct[valid] = 100 * ref_area[valid] / ref_area[valid].sum()
-            corrected_pct[valid] = 100 * area_corrected[valid] / area_corrected[valid].sum()
-            nifty_pct[valid] = 100 * area_reconstructed[valid] / area_reconstructed[valid].sum()
-
-        # Keep Q differences to check the hkl matches.
         numeric["phase_candidate"] = [item["phase"] for item in matches]
         numeric["hkl_candidates"] = labels
         numeric["q_reference_Ainv"] = [item["q_ref"] for item in matches]
         numeric["delta_q_Ainv"] = [item["dq"] for item in matches]
-        numeric["reference_area_pct_matched"] = ref_pct
-        numeric["corrected_area_pct_matched"] = corrected_pct
-        numeric["nifty_area_pct_matched"] = nifty_pct
-        numeric["nifty_minus_reference_pp"] = nifty_pct - ref_pct
-        numeric["corrected_minus_reference_pp"] = corrected_pct - ref_pct
-        columns = {
-            "Phase": [item["phase"] for item in matches],
-            "hkl candidate": [label.replace("; ", "\n") for label in labels],
-            "Q_CIF (1/A)": [f"{v:.4f}" if np.isfinite(v) else "--" for v in numeric["q_reference_Ainv"]],
-            "dQ (1/A)": [f"{v:+.4f}" if np.isfinite(v) else "--" for v in numeric["delta_q_Ainv"]],
-            **columns,
-            "r_CIF* (%)": [f"{v:.2f}" if np.isfinite(v) else "--" for v in ref_pct],
-            "r_NIFTy* (%)": [f"{v:.2f}" if np.isfinite(v) else "--" for v in nifty_pct],
-            "d_NIFTy-CIF* (pp)": [f"{v:+.2f}" if np.isfinite(v) else "--" for v in nifty_pct - ref_pct],
-        }
+        numeric["hkl_match_status"] = [item["status"] for item in matches]
+        columns = {"hkl candidate": [label.replace("; ", "\n") for label in labels], **columns}
+
+        if case["label"] == "sa":
+            ref_area = np.array([item["area_ref"] for item in matches], dtype=float)
+            valid = np.isfinite(ref_area)
+            ref_pct = np.full(len(centers), np.nan)
+            corrected_pct = np.full(len(centers), np.nan)
+            nifty_pct = np.full(len(centers), np.nan)
+            if valid.any() and ref_area[valid].sum() > 0:
+                ref_pct[valid] = 100 * ref_area[valid] / ref_area[valid].sum()
+                corrected_pct[valid] = 100 * area_corrected[valid] / area_corrected[valid].sum()
+                nifty_pct[valid] = 100 * area_reconstructed[valid] / area_reconstructed[valid].sum()
+
+            numeric["reference_area_pct_matched"] = ref_pct
+            numeric["corrected_area_pct_matched"] = corrected_pct
+            numeric["nifty_area_pct_matched"] = nifty_pct
+            numeric["nifty_minus_reference_pp"] = nifty_pct - ref_pct
+            numeric["corrected_minus_reference_pp"] = corrected_pct - ref_pct
+            columns = {
+                "Phase": [item["phase"] for item in matches],
+                "hkl candidate": columns["hkl candidate"],
+                "Q_CIF (1/A)": [f"{v:.4f}" if np.isfinite(v) else "--" for v in numeric["q_reference_Ainv"]],
+                "dQ (1/A)": [f"{v:+.4f}" if np.isfinite(v) else "--" for v in numeric["delta_q_Ainv"]],
+                **{key: value for key, value in columns.items() if key != "hkl candidate"},
+                "r_CIF* (%)": [f"{v:.2f}" if np.isfinite(v) else "--" for v in ref_pct],
+                "r_NIFTy* (%)": [f"{v:.2f}" if np.isfinite(v) else "--" for v in nifty_pct],
+                "d_NIFTy-CIF* (pp)": [f"{v:+.2f}" if np.isfinite(v) else "--" for v in nifty_pct - ref_pct],
+            }
     df_pub = pd.DataFrame(columns)
-    # FullProf comparison only for the silicon data.
     if case["label"] == "sa":
         reference = np.asarray(case["fullprof_relative"], dtype=float)
         if reference.shape != (11,) or len(centers) != 11 or not np.all(np.isfinite(reference)) or np.any(reference < 0):
@@ -502,55 +472,14 @@ def analyze_signal(case, data_folder_name, data_kind, peaks_to_show, diffraction
         df_pub["r_FP-bg (%)"] = [f"{v:.4f}" for v in reference]
         numeric["relative_area_fullprof_background_pct"] = reference
 
-    # Output files are saved in main.py.
-    fit_name = "shared-shape pseudo-Voigt" if diffraction_type == "synchrotron" else "Gaussian"
-    df_pub.attrs["title"] = f"{case['label']}: {fit_name} peak areas"
-    df_pub.attrs["selected_peak_numbers"] = list(peaks_to_show)
-    df_pub.attrs["peak_annotations"] = (
-        [(float(centers[n - 1] if diffraction_type == "synchrotron" else fitted_centers[n - 1]), labels[n - 1]) for n in peaks_to_show]
-        if labels is not None else []
-    )
-    note = ("Q_obs is the matched observed peak maximum for synchrotron data, and the observed fitted centre otherwise, in inverse angstroms. "
-            f"A_obs and A_NIFTy are full area-normalized {fit_name} peak integrals with respect to Q, with the local baseline fixed at zero. "
-            "Their units are arbitrary intensity units times inverse angstroms. Both fits use unweighted least squares. "
-            "For synchrotron I match peaks in the observed and NIFTy signals and fit in adaptive nonoverlapping Q windows. "
-            "I fit Q, width and mixing to NIFTy close to the observed maximum, then keep them fixed for the observed area. "
-            f"Relative areas r = 100 A / sum(A) are normalized separately over the same {len(centers)} peaks. "
-            "d_A = 100 (A_NIFTy - A_obs) / A_obs is a signed percentage difference, not an error against ground truth. "
-            "Parentheses give standard uncertainties in the last displayed digits. Relative-area uncertainties are in percentage points. "
-            f"Area uncertainties use {draws} Gaussian marginal-error perturbations and refitting, conditional on the fixed background. "
-            "They omit correlations between bins, uncertainty in the background and cross-covariance between observed and reconstructed areas; they are not full posterior uncertainties. "
-            "For the shared fit I also dont propagate uncertainty in the common peak shape into the observed area. "
-            "Normalization uncertainty assumes independent peak areas. No uncertainty on d_A is reported without cross-covariance. "
-            "Undefined percentage differences are shown as --; ratios with poorly determined denominators should be interpreted cautiously.")
-    if reconstructed_error is None:
-        note += " Peak uncertainties are unavailable for this legacy total-signal export: reconstructed area uncertainties and their normalized uncertainties are not reported. [u n/a] marks these table entries. No independence assumption between total signal and background was made."
-    if case["label"] == "sa":
-        note += " FP-bg gives the supplied relative areas after FullProf background removal in the same 11-peak order. Different reference profile shapes or finite integration windows can cause systematic differences from full Gaussian integrals."
-    if diffraction_type == "generated":
-        # Generated peaks have no CIF reference.
-        note += " The generated Gaussian peaks were defined in two-theta, so fitting them in Q is approximate."
-    elif case["label"] == "sa":
-        note += (" CIF candidates are based on Q only, not confirmed phase identifications. "
-                 "The reference percentages are normalized over the matched reflections. "
-                 "Their interpretation depends on the assumed crystallographic intensity model.")
-    else:
-        # Keep the synchrotron hkl labels as candidates.
-        note += (" Synchrotron hkl labels are tentative CIF Q-position candidates for the NaCl, MgCl2 and KCl phases, "
-                 "using a 0.02 inverse-angstrom matching tolerance independent of the peak-fitting window. "
-                 "Multiple candidates are retained; unmatched peaks are marked. "
-                 "These are not confirmed phase assignments, and no CIF intensity is used in the area fits.")
-    note += f" Selected-peak panels, left to right: {list(peaks_to_show)}. There are no subplot letters; I can add them later in Overleaf."
     df_pub.attrs["numeric_results"] = numeric.to_dict(orient="list")
     df_pub.attrs["fit_results"] = {"corrected": measured_fits, "reconstructed": reconstructed_fits}
-    df_pub.attrs["uncertainty_note"] = note
     fig = plot_peak_regions(measured_fits, reconstructed_fits, peaks_to_show, xlabel, peak_labels=labels)
     return df_pub, fig
 
 
-# Save a PNG table for quick checking.
+# PNG table is only for checking the results.
 def save_table_image(df, filename, title=None):
-    # More space for long hkl labels.
     filename = Path(filename)
     filename.parent.mkdir(parents=True, exist_ok=True)
     values = df.astype(str)
