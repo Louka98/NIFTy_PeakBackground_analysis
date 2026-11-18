@@ -19,8 +19,7 @@ jobs:
         id: build
         with:
             showyourwork-spec: git+https://github.com/showyourwork/showyourwork
-            with:
-                build-tarball: false
+            build-tarball: false
         uses: showyourwork/showyourwork-action@main
 
         env:
