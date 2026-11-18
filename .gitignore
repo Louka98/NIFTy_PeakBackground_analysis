@@ -17,3 +17,5 @@ __pycache__
 
 #will be deleted later
 src/scripts/generate_fake_diffraction_pattern.ipynb
+
+src/tex/figures/*/*.html
