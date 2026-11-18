@@ -32,6 +32,21 @@ SILICON = ["sa", "s", "mcstas"]
 GSAS_SILICON = ["sa", "s"]
 
 rule nifty_results:
+    input:
+        expand("src/data/inference_results_synchrotron_{i}.npz", i=SALT),
+        "src/data/Silicon_anatoliy.npz",
+        "src/data/Silicon_augmented.npz",
+        "src/data/Avg_silicon_McStas.npz",
+        "src/data/generated_fake_diff.npz",
+        "src/data/SiliconStandard.dat",
+        "src/data/augmented_silicon.dat",
+        "src/data/Avg_Silicon_McStas.dat",
+        "src/data/Fullprof_RA_Si.dat",
+        "src/data/generated_diffraction_pattern.csv",
+        "src/data/2311042NaCl.cif",
+        "src/data/8103685MgCl.cif",
+        "src/data/9008651KCl.cif",
+        "src/data/Si_COD.cif"
     output:
         expand("src/tex/figures/synchrotron/{i}_peak_areas.tex", i=SALT),
         expand("src/tex/figures/synchrotron/{i}_final.pdf", i=SALT),
